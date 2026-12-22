@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import { person } from '../data/site';
+const topics = [
+  ['A job or contract', 'A role for you', 'Tell me about the role, the team and where it is based.'],
+  ['One of my apps', 'About one of your apps', 'Which app, and what happened or what would make it better?'],
+  ['Something else', 'Hello from your site', 'What would you like to talk about?'],
+];
+---
+<Base title="Contact, Isuru Dilantha" path="contact.html" description="Get in touch with Isuru Dilantha by email, LinkedIn or GitHub.">
+  <div class="split">
+    <Top current="Contact" />
+    <div class="half day">
+      <h1 id="content" tabindex="-1">Say hello</h1>
+      <form id="hello" data-to={person.email}>
+        <fieldset class="pick">
+          <legend>What’s it about?</legend>
+          <div>
+            {topics.map(([label, subject, hint], i) => (
+              <label><input type="radio" name="topic" id={`topic-${i}`} value={subject} data-hint={hint} checked={i === 0} /><span>{label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <label class="field" for="message">Your message</label>
+        <textarea id="message" name="message" rows="6" placeholder={topics[0][2]}></textarea>
+        <div class="btns" style="margin-top:20px">
+          <a class="btn" id="send" href={`mailto:${person.email}`}>Continue in your email app</a>
+          <button class="btn line" id="copy" type="button">Copy message and address</button>
+        </div>
+        <p class="note" id="status" role="status">This opens a ready-to-send email. The site itself stores nothing.</p>
+      </form>
+    </div>
+    <div class="half night">
+      <h2 class="big">Or go direct</h2>
+      <dl class="direct">
+        <div><dt>Email</dt><dd><a href={`mailto:${person.email}`}>{person.email}</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href={person.linkedin}>isuru-dilantha</a></dd></div>
+        <div><dt>GitHub</dt><dd><a href={person.github}>IDilantha</a></dd></div>
+        <div><dt>Where I am</dt><dd>{person.place} (UTC+5:30)</dd></div>
+      </dl>
+    </div>
+  </div>
+</Base>

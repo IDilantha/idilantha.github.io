@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LockMe for PC</title>
+<meta name="description" content="LockMe for PC: a working preview of the LockMe Android app lock. Try setup, locking apps, the lock screen, cooldowns, the intruder log and every security setting in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* LockMe for PC. A working preview of the Android app inside a phone frame, with a side panel
+   to drive it (screen off, install an app, reset). Same colours as the app: deep teal, orange. */
+:root{
+  --ink:#111418;--muted:#4B5158;--muted2:#5B6168;--surface:#F3F4F6;--line:#E3E5E8;--white:#fff;
+  --teal:#0D2422;--teal-key:#1B3836;--teal-card:#16302E;--teal-text:#C4D6D3;--teal-muted:#A9C2BE;--teal-dot:#6E8F8A;
+  --orange:#FF5B23;--orange-light:#FF8A5C;--orange-text:#C2410C;--orange-soft:#FFE9E0;--orange-pale:#FFF4EC;
+  --grey:#C9CDD2;--mint:#E7F1EF;--page:#E6EAE9;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--sans);background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wrap{min-height:100%;display:flex;flex-wrap:wrap;gap:40px 56px;align-items:center;justify-content:center;padding:28px 24px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Side panel */
+.side{width:420px;max-width:100%}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .mark{width:44px;height:44px;border-radius:13px;background:var(--orange);display:grid;place-items:center}
+.brand b{font-family:var(--display);font-size:24px}
+.side h1{font-family:var(--display);font-weight:600;font-size:40px;line-height:1.06;letter-spacing:-.02em;margin:22px 0 12px}
+.side p{font-size:16px;line-height:1.55;color:#2A2F35;margin:0 0 14px}
+.side h2{font-family:var(--display);font-size:19px;margin:22px 0 10px}
+.side ol{margin:0;padding-left:22px;line-height:1.55;font-size:15px;color:#2A2F35}
+.side ol li{margin:4px 0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.cbtn{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:14px}
+.cbtn.solid{background:var(--ink);color:#fff}
+.cbtn.warn{border-color:#B42318;color:#B42318}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.sim{background:#fff;border-radius:16px;padding:14px 16px;margin-top:18px;font-size:14px;line-height:1.5;color:#2A2F35}
+.sim b{color:var(--ink)}
+
+/* Phone frame */
+.phonebox{flex:none;position:relative}
+.phone{width:414px;height:868px;border-radius:54px;background:#0A0E0F;padding:12px;box-shadow:0 40px 80px -30px rgba(5,20,20,.55),inset 0 0 0 2px #2A3233;transform-origin:top left;position:absolute;left:0;top:0}
+.screen{position:relative;width:390px;height:844px;border-radius:42px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.view{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sysnav{height:46px;flex:none;display:flex;justify-content:space-around;align-items:center;background:#05090A}
+.sysnav button{width:64px;height:40px;border:0;background:transparent;color:#E8EEED;font-size:18px;border-radius:20px}
+.sysnav button:hover{background:#1A2426}
+
+/* Shared app pieces */
+.dark{background:var(--teal);color:#fff}
+.light{background:#fff}
+.grey{background:var(--surface)}
+.scroll{overflow-y:auto;overflow-x:hidden;flex:1;min-height:0;scrollbar-width:thin}
+.pad20{padding:0 20px}
+.h1{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.15;margin:0}
+.h2{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.2;margin:0}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.tmuted{color:var(--teal-muted)}
+.ttext{color:var(--teal-text)}
+.err{color:var(--orange-light);font-weight:600;font-size:14px;min-height:22px;text-align:center;margin:8px 0 0}
+.err.light{color:var(--orange-text)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:26px;border:0;font-weight:600;font-size:16px}
+.btn.orange{background:var(--orange);color:var(--ink)}
+.btn.ink{background:var(--ink);color:#fff}
+.btn.line{background:transparent;border:1.5px solid currentColor}
+.btn.ghost-o{background:transparent;border:2px solid var(--orange);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:12px 4px;font-weight:600;font-size:14px}
+.link.o{color:var(--orange-light)}
+.link.t{color:var(--teal-text)}
+.link.lo{color:var(--orange-text)}
+.tile{display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.sw{width:46px;height:28px;border-radius:14px;border:0;background:var(--grey);position:relative;flex:none;padding:0}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:left .15s}
+.sw[aria-checked="true"]{background:var(--orange)}
+.sw[aria-checked="true"]::after{left:21px;background:var(--ink)}
+.sw[disabled]{opacity:.4}
+.chip{height:36px;padding:0 15px;border-radius:18px;border:0;background:var(--surface);font-weight:600;font-size:14px;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff}
+.dots{display:flex;gap:14px;justify-content:center;min-height:14px}
+.dot{width:14px;height:14px;border-radius:7px;border:2px solid var(--teal-dot)}
+.dot.on{background:var(--orange);border-color:var(--orange)}
+.keypad{display:grid;grid-template-columns:repeat(3,68px);gap:12px 28px;justify-content:center}
+.key{width:68px;height:68px;border-radius:34px;border:0;background:var(--teal-key);color:#fff;font-size:26px;font-weight:500;display:grid;place-items:center}
+.key:hover{background:#244744}
+.key.clear{background:transparent}
+.key.fp{background:transparent;border:2px solid var(--orange)}
+.key[disabled]{opacity:.3;cursor:default}
+.toast{position:absolute;left:16px;right:16px;bottom:16px;background:#1E2527;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.4;z-index:40;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.banner{position:absolute;left:10px;right:10px;top:10px;background:#fff;color:var(--ink);border-radius:18px;padding:12px 14px;z-index:41;box-shadow:0 14px 40px -12px rgba(0,0,0,.45);display:flex;gap:12px;align-items:center}
+.scrim{position:absolute;inset:0;background:rgba(10,18,18,.55);z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.sheet{background:#fff;color:var(--ink);border-radius:26px 26px 0 0;padding:10px 20px 22px;max-height:92%;overflow:auto}
+.handle{width:40px;height:5px;border-radius:3px;background:#D5D9DD;margin:0 auto 12px}
+.dialog{margin:auto 22px;background:#fff;color:var(--ink);border-radius:24px;padding:22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.dialog .acts button{border:0;background:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:12px;color:var(--orange-text)}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:27px;letter-spacing:.04em;text-align:center;background:#fff;border-radius:16px;padding:20px 10px}
+.sample{font-size:11px;color:var(--muted2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phonebox" id="phonebox">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen" aria-live="polite">
+        <div class="view" id="view"></div>
+        <nav class="sysnav" aria-label="Phone buttons">
+          <button data-a="sysBack" aria-label="Back">◁</button>
+          <button data-a="sysHome" aria-label="Home">○</button>
+          <button data-a="sysRecents" aria-label="Recent apps">▢</button>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="brand"><div class="mark"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111418" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div><b>LockMe</b><span class="small">for PC · 1.1.0</span></div>
+    <h1>Try LockMe before it's on your phone.</h1>
+    <p>This is the Android app running in your browser. A computer can't lock other apps, so use it to learn the screens, test the lock and plan your settings. Everything stays in this browser.</p>
+    <h2>Try this</h2>
+    <ol>
+      <li>Set up a PIN, pattern or password.</li>
+      <li>Switch on WhatsApp and Gallery in the app list.</li>
+      <li>Press ○ Home and open WhatsApp from the home screen.</li>
+      <li>Get the PIN wrong 5 times to see the pause and the intruder log.</li>
+      <li>Turn the screen off and on: locked apps lock again.</li>
+      <li>Open ▢ Recent apps: locked apps' previews are covered.</li>
+      <li>Send a test notification: a locked app's message is replaced by LockMe's "new notification".</li>
+    </ol>
+    <h2>Phone controls</h2>
+    <div class="controls">
+      <button class="cbtn solid" data-a="screenToggle" id="screenBtn">Turn screen off</button>
+      <button class="cbtn" data-a="sendNotif">Send a test notification</button>
+      <button class="cbtn" data-a="openShade">Open notification panel</button>
+      <button class="cbtn" data-a="installApp">Install a new app</button>
+      <button class="cbtn warn" data-a="resetAsk" id="resetBtn">Reset preview</button>
+    </div>
+    <div class="sim"><b>Simulated here:</b> Android permissions (tap Turn on), notifications from other apps (sample messages), the fingerprint sensor (a button), the front-camera photo (a silhouette) and your phone's own screen lock. Everything else works as in the app, including the cooldown timers.</div>
+    <p class="small" style="margin-top:14px">Installing the real app: see the LockMe User Guide, section 2.</p>
+  </aside>
+</div>
+
+<script>
+{
+/* ------------------------------------------------------------------ data */
+const APPS = [
+  {pkg:'com.whatsapp',label:'WhatsApp',color:'#1F8A5B'},
+  {pkg:'com.sec.android.gallery3d',label:'Gallery',color:'#D9468F'},
+  {pkg:'lk.sample.bank',label:'My Bank',color:'#2F5DD8'},
+  {pkg:'com.android.settings',label:'Settings',color:'#5B6168'},
+  {pkg:'com.android.vending',label:'Play Store',color:'#0F9D8A'},
+  {pkg:'com.samsung.android.messaging',label:'Messages',color:'#B7791F'},
+  {pkg:'com.google.android.gm',label:'Gmail',color:'#C5221F'},
+  {pkg:'com.instagram.android',label:'Instagram',color:'#B4387A'},
+  {pkg:'org.telegram.messenger',label:'Telegram',color:'#2A7DBF'},
+  {pkg:'com.android.chrome',label:'Chrome',color:'#3A6F43'},
+  {pkg:'com.google.android.youtube',label:'YouTube',color:'#B3261E'},
+  {pkg:'com.sec.android.app.camera',label:'Camera',color:'#30363D'},
+  {pkg:'com.sec.android.app.myfiles',label:'My Files',color:'#B45309'},
+  {pkg:'com.google.android.apps.maps',label:'Maps',color:'#1A73A8'},
+  {pkg:'com.sec.android.app.popupcalculator',label:'Calculator',color:'#4B5563'}
+];
+const EXTRA_APP = {pkg:'com.sample.notes',label:'Notes',color:'#7C5CC4'};
+const GUARD = ['com.android.settings','com.android.vending','com.google.android.packageinstaller'];
+const SUGGESTED = ['com.whatsapp','com.sec.android.gallery3d','com.samsung.android.messaging','com.google.android.gm','com.sec.android.app.myfiles','org.telegram.messenger','com.instagram.android','com.android.settings','com.android.vending'];
+const RELOCK = ['Every time','After screen off','After 1 min away','After 5 min away','After 15 min away'];
+const RELOCK_MS = [0,0,60e3,300e3,900e3];
+const LOCKOUTS = [30e3,60e3,300e3,900e3];
+const KEY = 'lockme-web-v1';
+const DAY = 864e5;
+
+/* ------------------------------------------------------------------ SHA-256 (works offline and from a file) */
+const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256(str){
+  const bytes = new TextEncoder().encode(str);
+  const len = bytes.length, bitLen = len*8;
+  const n = ((len+9+63)>>6)<<6;
+  const m = new Uint8Array(n); m.set(bytes); m[len]=0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(n-4, bitLen>>>0); dv.setUint32(n-8, Math.floor(bitLen/2**32));
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const w = new Uint32Array(64);
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++) w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){
+      const a=w[i-15],b=w[i-2];
+      const s0=((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3);
+      const s1=((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+    }
+    let [A,B,C,D,E,F,G,H]=h;
+    for(let i=0;i<64;i++){
+      const S1=((E>>>6)|(E<<26))^((E>>>11)|(E<<21))^((E>>>25)|(E<<7));
+      const ch=(E&F)^(~E&G);
+      const t1=(H+S1+ch+K[i]+w[i])>>>0;
+      const S0=((A>>>2)|(A<<30))^((A>>>13)|(A<<19))^((A>>>22)|(A<<10));
+      const mj=(A&B)^(A&C)^(B&C);
+      const t2=(S0+mj)>>>0;
+      H=G;G=F;F=E;E=(D+t1)>>>0;D=C;C=B;B=A;A=(t1+t2)>>>0;
+    }
+    h=[h[0]+A,h[1]+B,h[2]+C,h[3]+D,h[4]+E,h[5]+F,h[6]+G,h[7]+H].map(x=>x>>>0);
+  }
+  return h.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+/* Stretched hash, like the app's slow PIN hash (lighter here, as it runs in a browser). */
+function slowHash(secret, salt){ let x = salt+':'+secret; for(let i=0;i<1500;i++) x = sha256(x+salt); return x; }
+function randomHex(n){ const a=new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+function randomInt(n){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%n; }
+
+/* ------------------------------------------------------------------ state */
+function defaults(){
+  return {v:1,setupDone:false,credType:'pin',pinLength:6,salt:'',hash:'',recSalt:'',recHash:'',
+    protectionOn:true,fingerprint:true,shuffle:false,invisible:false,attemptLimit:5,intruderPhoto:true,intruderAt:3,
+    lockPhone:false,guard:true,askNew:true,defaultRelock:1,recentsMode:2,recentsFp:true,rules:{},failCount:0,lockoutLevel:0,lockoutEnd:0,
+    intruders:[],extraInstalled:false,notifMode:1,hidden:[],
+    perms:{a11y:false,overlay:false,battery:false,nacc:false,usage:false,notif:false,camera:false,admin:false}};
+}
+let S;
+try{ S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY)||'null')||{}); }catch(e){ S = defaults(); }
+S.intruders = (S.intruders||[]).filter(e=>Date.now()-e.time < 30*DAY);
+S.hidden = (S.hidden||[]).filter(e=>Date.now()-e.time < 7*DAY);
+S.perms = Object.assign(defaults().perms, S.perms||{});
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+// In-memory only, like the app's Engine.
+const sess = {shade:[],nseq:0,nid:0,current:null,unlocked:new Set(),leftAt:{},selfUnlocked:false,selfLeftAt:0,recents:[],screenOff:false,streakId:0};
+// What is on the phone screen right now.
+const ui = {screen:'home',tab:'apps',app:null,lock:null,setup:null,query:'',lockedOnly:false,sheet:null,dialog:null,fp:null,toast:'',banner:null,recovery:null,padOrder:null,status:'',rc:null};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allApps = () => S.extraInstalled ? APPS.concat([EXTRA_APP]) : APPS;
+const appOf = pkg => allApps().find(a=>a.pkg===pkg) || {pkg,label:pkg.includes('packageinstaller')?'Package installer':pkg,color:'#5B6168'};
+const tile = (a,size,r) => `<span class="tile" style="width:${size}px;height:${size}px;border-radius:${r||Math.round(size*.3)}px;background:${a.color};font-size:${Math.round(size*.42)}px" aria-hidden="true">${esc(a.label[0])}</span>`;
+const secretName = () => S.credType==='pattern'?'pattern':S.credType==='password'?'password':'PIN';
+const protectionWorks = () => S.perms.a11y || (S.perms.usage && S.perms.overlay);
+const lockIcon = (stroke,size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>`;
+const fpIcon = (stroke,size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M8.5 9a4 4 0 0 1 7 2.5V15c0 2-.6 3.6-1.5 5M6.5 14v-2.5a5.5 5.5 0 0 1 9-4.2M9.5 20c.7-1.4 1-3 1-5v-1"/><path d="M4.5 10a8 8 0 0 1 15 1.5V15"/></svg>`;
+const sw = (on,action,label,disabled) => `<button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-a="${action}" ${disabled?'disabled':''}></button>`;
+
+/* ------------------------------------------------------------------ engine */
+function onForeground(pkg){
+  if(!S.setupDone || !S.protectionOn || !protectionWorks()){ sess.current = pkg; return false; }
+  const prev = sess.current, now = Date.now();
+  if(prev && prev!==pkg) sess.leftAt[prev] = now;
+  const same = prev===pkg; sess.current = pkg;
+  const r = S.rules[pkg]; if(!r) return false;
+  if(!sess.unlocked.has(pkg)) return true;
+  if(same) return false;
+  if(r.relock===0){ sess.unlocked.delete(pkg); return true; }
+  if(r.relock>=2){ const left = sess.leftAt[pkg]; if(left && now-left > RELOCK_MS[r.relock]){ sess.unlocked.delete(pkg); return true; } }
+  return false;
+}
+function lockoutRemaining(){ if(!S.lockoutEnd) return 0; const r = S.lockoutEnd - Date.now(); if(r<=0){ S.lockoutEnd=0; save(); return 0; } return r; }
+function registerFailure(){
+  S.failCount++; let started = 0;
+  if(S.lockoutLevel>0 || S.failCount>=S.attemptLimit){ const d = LOCKOUTS[Math.min(S.lockoutLevel,3)]; S.lockoutLevel++; S.lockoutEnd = Date.now()+d; started = d; }
+  save(); return started;
+}
+function resetFailures(){ S.failCount=0; S.lockoutLevel=0; S.lockoutEnd=0; sess.streakId=0; save(); }
+const dur = ms => { const s=Math.round(ms/1000); if(s<60) return s+' seconds'; const m=Math.round(s/60); return m===1?'1 minute':m+' minutes'; };
+function lockApp(pkg){ if(!S.rules[pkg]){ S.rules[pkg] = {relock:S.defaultRelock,fp:true,since:Date.now()}; save(); } }
+function unlockApp(pkg){ delete S.rules[pkg]; sess.unlocked.delete(pkg); save(); }
+function applyGuard(on){ S.guard = on; GUARD.forEach(p => on ? lockApp(p) : delete S.rules[p]); save(); }
+function newRecoveryCode(){
+  const al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c='';
+  for(let i=0;i<12;i++){ if(i&&i%4===0) c+='-'; c+=al[randomInt(al.length)]; }
+  S.recSalt = randomHex(16); S.recHash = slowHash('rec:'+c.replace(/[^A-Z0-9]/g,''), S.recSalt); save(); return c;
+}
+function setSecret(type, secret){ S.salt = randomHex(16); S.hash = slowHash(type+':'+secret, S.salt); S.credType = type; if(type==='pin') S.pinLength = secret.length; save(); }
+const checkSecret = secret => S.hash && slowHash(S.credType+':'+secret, S.salt) === S.hash;
+const checkRecovery = code => S.recHash && slowHash('rec:'+code.toUpperCase().replace(/[^A-Z0-9]/g,''), S.recSalt) === S.recHash;
+
+/* ------------------------------------------------------------------ notifications (sample messages) */
+const SAMPLE_NOTIFS = [
+  {pkg:'com.whatsapp',title:'Nimal',text:'Are we still meeting at 6?'},
+  {pkg:'com.sec.android.gallery3d',title:'Memories',text:'Your trip to Ella, 3 years ago'},
+  {pkg:'com.whatsapp',title:'Family group',text:'Amma: Dinner is ready'},
+  {pkg:'lk.sample.bank',title:'My Bank',text:'Rs. 12,500.00 was debited from your account'},
+  {pkg:'com.samsung.android.messaging',title:'Courier',text:'Your parcel will arrive today'}
+];
+function clearHidden(pkg){ S.hidden = S.hidden.filter(n=>n.pkg!==pkg); sess.shade = sess.shade.filter(n=>!(n.pkg===pkg)); save(); }
+function receiveNotif(){
+  if(sess.screenOff){ toast('Turn the screen on first.'); return; }
+  const locked = SAMPLE_NOTIFS.filter(n=>S.rules[n.pkg]);
+  const pool = locked.length ? locked.concat(SAMPLE_NOTIFS.slice(4)) : SAMPLE_NOTIFS;
+  const n = pool[sess.nseq++ % pool.length];
+  const inUse = ui.screen==='app' && ui.app===n.pkg && sess.unlocked.has(n.pkg);
+  const hide = S.setupDone && S.protectionOn && S.rules[n.pkg] && S.notifMode!==0 && S.perms.nacc && !inUse;
+  const id = ++sess.nid;
+  if(!hide){
+    sess.shade.push({id, pkg:n.pkg, title:n.title, text:n.text, time:Date.now()});
+    showNBanner({pkg:n.pkg, title:n.title, text:n.text, shadeId:id});
+    return;
+  }
+  S.hidden.push({id, pkg:n.pkg, title:n.title, text:n.text, time:Date.now()}); save();
+  if(S.notifMode===1){
+    const count = S.hidden.filter(h=>h.pkg===n.pkg).length;
+    let ph = sess.shade.find(x=>x.placeholder && x.pkg===n.pkg);
+    if(!ph){ ph = {id, pkg:n.pkg, placeholder:true}; sess.shade.push(ph); }
+    ph.count = count; ph.time = Date.now();
+    showNBanner({pkg:n.pkg, placeholder:true, count, shadeId:ph.id});
+  } else {
+    toast(appOf(n.pkg).label+' sent a notification. Hidden completely: see LockMe › Hidden.');
+  }
+}
+function showNBanner(nb){ ui.nbanner = nb; render(); clearTimeout(showNBanner.t); showNBanner.t = setTimeout(()=>{ if(ui.nbanner===nb){ ui.nbanner = null; const b = document.querySelector('#view .banner[data-a="nbannerOpen"]'); if(b) b.remove(); } }, 4000); }
+
+/* ------------------------------------------------------------------ navigation */
+function go(screen, extra){ Object.assign(ui, {screen, sheet:null, dialog:null, fp:null}, extra||{}); render(); }
+function toast(msg){ ui.toast = msg; render(); clearTimeout(toast.t); toast.t = setTimeout(()=>{ ui.toast=''; const t = document.querySelector('#view .toast'); if(t) t.remove(); }, 3200); }
+function pushRecent(pkg){ sess.recents = [pkg].concat(sess.recents.filter(p=>p!==pkg)).slice(0,6); }
+
+function openApp(pkg){
+  if(pkg==='lockme') return openLockMe();
+  pushRecent(pkg);
+  if(onForeground(pkg)) showLock(pkg,'app'); else go('app',{app:pkg});
+}
+function openLockMe(){
+  pushRecent('lockme');
+  if(!S.setupDone){ startSetup('first'); return; }
+  if(sess.selfUnlocked && sess.selfLeftAt && Date.now()-sess.selfLeftAt > 30e3) sess.selfUnlocked = false;
+  if(!sess.selfUnlocked){ showLock('lockme','self'); return; }
+  sess.selfLeftAt = 0; go('main');
+}
+function leaveForeground(){ // pressing Home from an app or LockMe
+  if(ui.screen==='main' || (ui.screen==='lock' && ui.lock.mode!=='app')) sess.selfLeftAt = Date.now();
+  if(sess.current && sess.current!=='launcher') sess.leftAt[sess.current] = Date.now();
+  sess.current = 'launcher';
+}
+function showLock(pkg, mode){
+  ui.padOrder = S.shuffle ? shuffled() : null;
+  go('lock',{lock:{pkg,mode,entry:'',checking:false}, status:''});
+  if(fpAllowed(pkg,mode) && lockoutRemaining()===0) setTimeout(()=>{ if(ui.screen==='lock'){ ui.fp = {for:'lock'}; render(); } }, 350);
+}
+function shuffled(){ const d=['1','2','3','4','5','6','7','8','9','0']; for(let i=d.length-1;i>0;i--){ const j=randomInt(i+1); [d[i],d[j]]=[d[j],d[i]]; } return d; }
+function fpAllowed(pkg,mode){ if(!S.fingerprint) return false; if(mode==='app'){ const r=S.rules[pkg]; if(r && !r.fp) return false; } return true; }
+function startSetup(mode, newCode){ go('setup',{setup:{mode,step:1,type:mode==='first'?'pin':S.credType,first:null,entry:'',err:'',newCode:mode==='first'||!!newCode}}); }
+
+/* ------------------------------------------------------------------ rendering */
+function render(){
+  const v = $('#view');
+  const keepScroll = v.querySelector('.scroll'); const top = keepScroll ? keepScroll.scrollTop : 0; const sameScreen = render.last === ui.screen+ui.tab;
+  let html;
+  if(sess.screenOff) html = `<div style="flex:1;background:#000;display:grid;place-items:center"><button class="cbtn" style="color:#9AA5A3;border-color:#3A4442" data-a="screenToggle">Tap to turn the screen on</button></div>`;
+  else html = ({home:viewHome,app:viewApp,lock:viewLock,setup:viewSetup,main:viewMain,recovery:viewRecovery,recents:viewRecents,shade:viewShade})[ui.screen]();
+  if(!sess.screenOff){
+    if(ui.sheet) html += viewSheet();
+    if(ui.dialog) html += viewDialog();
+    if(ui.fp) html += viewFp();
+    if(ui.banner) html += `<div class="banner" role="status">${tile(ui.banner,36)}<div style="flex:1"><b style="font-size:14px">Lock ${esc(ui.banner.label)}?</b><div style="font-size:13px;color:var(--muted)">${esc(ui.banner.label)} was just installed.</div></div><button class="chip on" data-a="bannerLock">Lock it</button><button class="chip" data-a="bannerClose" aria-label="Dismiss">✕</button></div>`;
+    if(ui.nbanner){ const nb = ui.nbanner, a = appOf(nb.pkg); html += `<button class="banner" data-a="nbannerOpen" style="border:0;text-align:left;font:inherit" aria-label="Notification from ${esc(a.label)}">${nb.placeholder?`<span class="tile" style="width:36px;height:36px;border-radius:10px;background:var(--teal)">${lockIcon('#FF5B23',18)}</span>`:tile(a,36)}<span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${esc(nb.placeholder?a.label:nb.title)}</b><span style="font-size:13px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(nb.placeholder?nb.count+' new notification'+(nb.count===1?'':'s')+' · unlock to view':nb.text)}</span></span><span style="font-size:11px;color:var(--muted2)">${nb.placeholder?'LockMe':esc(a.label)}</span></button>`; }
+    if(ui.toast) html += `<div class="toast" role="status">${esc(ui.toast)}</div>`;
+  }
+  v.innerHTML = html;
+  const sc = v.querySelector('.scroll'); if(sc && sameScreen) sc.scrollTop = top;
+  if(ui.jumpTo){ const t = $(ui.jumpTo); ui.jumpTo = null; if(t && sc) sc.scrollTop = t.offsetTop - 12; }
+  render.last = ui.screen+ui.tab;
+  $('#screenBtn').textContent = sess.screenOff ? 'Turn screen on' : 'Turn screen off';
+  afterRender();
+}
+
+function viewHome(){
+  const apps = allApps().map(a=>`<button data-a="open" data-pkg="${a.pkg}" style="border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:12px">${tile(a,54,16)}<span>${esc(a.label)}</span></button>`).join('');
+  const lm = `<button data-a="open" data-pkg="lockme" style="border:0;background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0;font-size:12px"><span class="tile" style="width:54px;height:54px;border-radius:16px;background:var(--teal);box-shadow:inset 0 0 0 1.5px #2E4E4A">${lockIcon('#FF5B23',26)}</span><span>LockMe</span></button>`;
+  return `<div style="flex:1;display:flex;flex-direction:column;background:linear-gradient(165deg,#244B47 0%,#0D2422 55%,#091A19 100%);color:#fff;padding:54px 18px 18px">
+    <div style="font-family:var(--display);font-size:56px;font-weight:500;line-height:1">9:41</div>
+    <div style="font-size:15px;color:var(--teal-text);margin-top:6px">Home screen · sample apps</div>
+    <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px">${lm}${apps}</div></div>`;
+}
+
+function viewApp(){
+  const a = appOf(ui.app);
+  const lines = [88,72,94,60,80,66,90,54].map((w,i)=>`<div style="display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #EEF0F2"><span style="width:40px;height:40px;border-radius:20px;background:${i%2?'#E3E5E8':'#D5D9DD'}"></span><div style="flex:1"><div style="height:11px;width:${w*.6}%;background:#D5D9DD;border-radius:6px"></div><div style="height:9px;width:${w}%;background:#ECEEF0;border-radius:6px;margin-top:8px"></div></div></div>`).join('');
+  return `<div class="light" style="flex:1;display:flex;flex-direction:column">
+    <div style="background:${a.color};color:#fff;padding:52px 18px 16px;display:flex;align-items:center;gap:12px">${tile({label:a.label,color:'rgba(255,255,255,.22)'},36,10)}<b style="font-size:20px">${esc(a.label)}</b></div>
+    <div class="scroll pad20"><p class="small" style="margin:14px 0 4px">${S.rules[a.pkg]?'This app is locked. You opened it with your '+secretName()+' or fingerprint.':'This app is not locked.'} Press ○ to go home, ◁ to go back.</p>${lines}<p class="sample">Sample screen</p></div></div>`;
+}
+
+function recentsGuarded(){ return S.setupDone && S.protectionOn && S.perms.a11y && S.recentsMode!==0 && Object.keys(S.rules).length>0; }
+function viewRecents(){
+  const items = sess.recents.filter(p=>p!=='launcher');
+  const bg = 'linear-gradient(170deg,#26403E 0%,#121D1F 60%,#0A1112 100%)';
+  if(!items.length) return `<div style="flex:1;background:${bg};display:grid;place-items:center"><p class="ttext">No recent apps</p></div>`;
+  const coverAll = recentsGuarded() && S.recentsMode===1 && !ui.rc.passed;
+  ui.rcCover = coverAll;
+  const lockSvg = s => lockIcon('#FF5B23', s);
+  const card = p => {
+    const a = p==='lockme' ? {label:'LockMe',color:'#0D2422'} : appOf(p);
+    let body;
+    if(p==='lockme') body = `<div style="flex:1;background:#0D2422"></div>`; // LockMe's own screens are always blank here
+    else if(S.rules[p] && recentsGuarded() && S.recentsMode===2) body = `<div style="flex:1;background:var(--teal);box-shadow:inset 0 0 0 1.5px #2E4E4A;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px"><span style="width:76px;height:76px;border-radius:38px;background:var(--teal-card);display:grid;place-items:center">${lockSvg(34)}</span><b style="font-family:var(--display);font-size:22px;margin-top:18px">${esc(a.label)}</b><span style="font-size:14px;color:var(--teal-text);margin-top:6px">Locked · preview hidden by LockMe</span><span style="font-size:13px;color:var(--teal-muted);margin-top:20px">Tap to open with your ${secretName()}</span></div>`;
+    else body = `<div style="height:62px;background:${a.color};display:flex;align-items:flex-end;padding:0 14px 10px;color:#fff;font-weight:600">${esc(a.label)}</div><div style="padding:14px;display:flex;flex-direction:column;gap:12px">${[70,88,62,80,55,74].map(w=>`<div style="height:10px;width:${w}%;border-radius:5px;background:#D5D9DD"></div>`).join('')}</div><span class="sample" style="margin:auto 14px 12px">${S.rules[p]?'Locked app · preview visible (protection off)':'Sample preview'}</span>`;
+    return `<div style="flex:none;width:236px;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center">${tile(a,52,16)}<button data-a="open" data-pkg="${p}" aria-label="Open ${esc(a.label)}" style="margin-top:12px;width:236px;height:466px;border:0;padding:0;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;text-align:left;background:#F4F5F7">${body}</button></div>`;
+  };
+  let html = `<div style="flex:1;position:relative;background:${bg};overflow:hidden">
+    <div style="position:absolute;left:20px;top:44px;height:38px;padding:0 16px;border-radius:19px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;font-size:14px;font-weight:600">${items.length} recent ${items.length===1?'app':'apps'}</div>
+    <div class="strip" style="position:absolute;left:0;right:0;top:100px;bottom:80px;display:flex;gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 77px;scrollbar-width:none">${items.map(card).join('')}</div>
+    <button data-a="closeAll" style="position:absolute;left:95px;right:95px;bottom:22px;height:46px;border:0;border-radius:23px;background:rgba(0,0,0,.6);color:#fff;font-weight:600;font-size:15px">Close all</button>`;
+  if(coverAll){
+    const rem = lockoutRemaining(), fp = S.fingerprint && S.recentsFp;
+    const s2 = Math.ceil(rem/1000);
+    html += `<div style="position:absolute;inset:0;background:rgba(13,36,34,.96);color:#fff;display:flex;flex-direction:column;align-items:center;padding:44px 24px 10px">
+      <div class="tmuted" style="display:flex;align-items:center;gap:6px;font-size:13px">${lockIcon('#A9C2BE',14)}Protected by LockMe</div>
+      <h1 class="h1 center" style="font-size:24px;margin-top:22px">Recent apps are hidden</h1>
+      <p class="ttext center" style="font-size:14px;line-height:1.5;margin:6px 0 0">Previews can show what's inside your locked apps. Enter your ${secretName()}${fp?' or touch the sensor':''} to see them.</p>
+      ${rem ? `<p class="err" style="margin-top:28px">Too many wrong tries. Try again in <span id="cd2">${Math.floor(s2/60)}:${String(s2%60).padStart(2,'0')}</span>.</p>${fp?`<button class="btn ghost-o" style="margin-top:20px" data-a="fpOpen">${fpIcon('#FF8A5C',22)} Use fingerprint</button>`:''}`
+        : `<p class="err" id="status">${esc(ui.rc.status||'')}</p><div style="width:100%">${inputHtml(fp,'recents')}</div>`}
+      <div style="margin-top:auto;width:100%;display:flex;justify-content:space-between"><button class="link o" data-a="forgotRecents">Forgot ${secretName()}?</button><button class="link t" data-a="sysHome">Go home</button></div></div>`;
+  }
+  return html + `</div>`;
+}
+
+/* -------- lock screen */
+function viewLock(){
+  const L = ui.lock, self = L.mode!=='app';
+  const a = self ? {label:'LockMe',color:'#0D2422'} : appOf(L.pkg);
+  const rem = lockoutRemaining();
+  const title = L.mode==='verify' ? 'Confirm your current '+secretName() : self ? 'Unlock LockMe' : a.label+' is locked';
+  const fp = fpAllowed(L.pkg, L.mode);
+  const prompt = (S.credType==='pattern'?'Draw your pattern':S.credType==='password'?'Enter your password':'Enter your PIN') + (fp?' or touch the sensor':'');
+  const icon = self ? `<span class="tile" style="width:60px;height:60px;border-radius:18px;background:#16302E">${lockIcon('#FF5B23',28)}</span>` : tile(a,60,18);
+  let body;
+  if(rem>0){
+    const s = Math.ceil(rem/1000);
+    const pct = Math.max(0, Math.min(1, rem / LOCKOUTS[Math.max(0,Math.min(S.lockoutLevel-1,3))]));
+    body = `<div class="center" style="margin-top:22px">
+      <div style="position:relative;width:180px;height:180px;margin:0 auto"><svg width="180" height="180" viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="80" fill="none" stroke="#1B3836" stroke-width="10"/><circle cx="90" cy="90" r="80" fill="none" stroke="#FF5B23" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(503*pct).toFixed(1)} 503" transform="rotate(-90 90 90)"/></svg>
+      <div style="position:absolute;inset:0;display:grid;place-items:center"><span id="cd" style="font-family:var(--display);font-size:46px;font-weight:600">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></div></div>
+      <h2 class="h2" style="margin-top:24px">Too many wrong tries</h2>
+      <p class="ttext" style="font-size:15px;line-height:1.5;margin:8px 0 0">${esc(a.label)} stays locked for now. The next pause will be ${dur(LOCKOUTS[Math.min(S.lockoutLevel,3)])}.</p>
+      ${fp?`<button class="btn ghost-o" style="margin-top:24px" data-a="fpOpen">${fpIcon('#FF8A5C',22)} It's me — use fingerprint</button><p class="tmuted" style="font-size:12px;margin:8px 0 0">The keypad is paused; your fingerprint still works.</p>`:''}</div>`;
+  } else body = `<p class="ttext center" style="font-size:15px;margin:6px 0 0">${prompt}</p><p class="err" id="status">${esc(ui.status)}</p>${inputHtml(fp,'lock')}`;
+  return `<div class="dark" style="flex:1;display:flex;flex-direction:column"><div class="scroll" style="display:flex;flex-direction:column;align-items:center;padding:44px 24px 10px">
+    <div class="tmuted" style="display:flex;align-items:center;gap:6px;font-size:13px">${lockIcon('#A9C2BE',14)}Protected by LockMe</div>
+    <div style="margin-top:30px">${icon}</div>
+    <h1 class="h1 center" style="font-size:24px;margin-top:14px">${esc(title)}</h1>
+    <div style="width:100%">${body}</div>
+    <div style="margin-top:auto;width:100%;display:flex;justify-content:space-between;padding-top:12px"><button class="link o" data-a="forgot">Forgot ${secretName()}?</button><button class="link t" data-a="lockLeave">${self?'Close':'Back to home'}</button></div>
+  </div></div>`;
+}
+
+/* PIN pad, pattern grid or password field, for the lock screen and setup. */
+function inputHtml(fp, ctx){
+  const type = ctx==='setup' ? ui.setup.type : S.credType;
+  if(type==='pattern'){
+    return `<div style="display:flex;flex-direction:column;align-items:center;margin-top:6px"><svg id="pattern" width="276" height="276" viewBox="0 0 276 276" role="img" aria-label="Pattern grid: drag across at least four dots" style="touch-action:none;cursor:pointer"></svg>
+      ${fp?`<button class="btn ghost-o" style="margin-top:12px" data-a="fpOpen">${fpIcon('#FF8A5C',22)} Use fingerprint</button>`:''}</div>`;
+  }
+  if(type==='password'){
+    return `<form data-form="${ctx}" style="margin-top:10px"><input id="pw" type="password" autocomplete="off" placeholder="${ctx==='setup'?'At least 4 characters':'Password'}" aria-label="Password" style="width:100%;height:54px;border-radius:14px;border:0;background:var(--teal-key);color:#fff;font-size:18px;padding:0 16px">
+      ${ctx!=='setup'?`<button class="btn orange" style="margin-top:14px" type="submit">${ctx==='recents'?'Show Recent apps':'Unlock'}</button>`:''}</form>
+      ${fp?`<button class="btn ghost-o" style="margin-top:12px" data-a="fpOpen">${fpIcon('#FF8A5C',22)} Use fingerprint</button>`:''}`;
+  }
+  const entry = ctx==='setup' ? ui.setup.entry : ctx==='recents' ? ui.rc.entry : ui.lock.entry;
+  const n = ctx==='setup' ? Math.max(ui.setup.first ? ui.setup.first.length : 6, entry.length) : Math.max(4, S.pinLength);
+  const dots = Array.from({length:n},(_, i)=>`<span class="dot ${i<entry.length?'on':''}"></span>`).join('');
+  const order = (ctx!=='setup' && ui.padOrder) || ['1','2','3','4','5','6','7','8','9','0'];
+  const k = d => `<button class="key" data-a="digit" data-d="${d}">${d}</button>`;
+  const keys = order.slice(0,9).map(k).join('') + (fp && ctx!=='setup' ? `<button class="key fp" data-a="fpOpen" aria-label="Use fingerprint">${fpIcon('#FF8A5C',30)}</button>` : `<span></span>`) + k(order[9]) + `<button class="key clear" data-a="del" aria-label="Delete last digit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-6 6M11 9l6 6"/></svg></button>`;
+  return `<div class="dots" aria-label="${entry.length} digits entered" style="margin:8px 0 18px">${dots}</div>${ctx==='setup'?`<p class="tmuted center" style="font-size:12px;margin:-6px 0 12px">4 to 8 digits · 6 is a good choice · avoid 123456 and birthdays</p>`:''}<div class="keypad">${keys}</div>`;
+}
+
+/* -------- setup */
+function viewSetup(){
+  const st = ui.setup;
+  const steps = st.mode==='first' ? `<div style="display:flex;align-items:center;width:100%"><span style="flex:1;font-size:13px" class="${st.step===1?'tmuted':'muted'}">Step ${st.step} of 3</span>${[1,2,3].map(i=>`<span style="width:24px;height:4px;border-radius:2px;margin-left:6px;background:${i<=st.step?'var(--orange)':(st.step===1?'#2E4E4A':'#D5D9DD')}"></span>`).join('')}</div>` : '';
+  if(st.step===1){
+    const tn = st.type==='pattern'?'pattern':st.type==='password'?'password':'PIN';
+    const head = st.first ? 'Confirm your '+tn : (st.mode==='first'?'Create your master '+tn:'Choose a new '+tn);
+    const chip = (l,t) => `<button class="chip" data-a="setupType" data-t="${t}" style="margin:0 4px;${st.type===t?'background:var(--orange);color:var(--ink)':'background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #2E4E4A'}">${l}</button>`;
+    return `<div class="dark" style="flex:1;display:flex;flex-direction:column"><div class="scroll" style="display:flex;flex-direction:column;align-items:center;padding:40px 24px 16px">${steps}
+      <h1 class="h1 center" style="margin-top:22px">${head}</h1>
+      <p class="ttext center" style="font-size:15px;line-height:1.5;margin:8px 0 0">${st.first?'Enter it again to confirm.':'It opens every locked app. LockMe never saves it — only a scrambled hash of it.'}</p>
+      <div style="margin-top:16px">${chip('PIN','pin')}${chip('Pattern','pattern')}${chip('Password','password')}</div>
+      <p class="err" id="status">${esc(st.err)}</p>
+      <div style="width:100%">${inputHtml(false,'setup')}</div>
+      <div style="margin-top:auto;width:100%;padding-top:16px">${st.type!=='pattern'?`<button class="btn orange" data-a="setupNext">Next</button>`:''}${st.mode!=='first'?`<button class="link t" style="width:100%" data-a="setupCancel">Cancel</button>`:''}</div>
+    </div></div>`;
+  }
+  if(st.step===2){
+    return `<div class="grey" style="flex:1;display:flex;flex-direction:column"><div class="scroll" style="padding:40px 20px 16px;display:flex;flex-direction:column">${steps}
+      <h1 class="h1" style="margin-top:20px">Turn on protection</h1>
+      <p class="muted" style="font-size:15px;line-height:1.5;margin:8px 0 16px">So LockMe can see which app opens and cover it before anything shows.</p>
+      ${permsHtml()}
+      <button class="btn ink" style="margin-top:16px" data-a="setupPermsDone">Continue</button></div></div>`;
+  }
+  return `<div class="grey" style="flex:1;display:flex;flex-direction:column"><div class="scroll" style="padding:40px 20px 16px;display:flex;flex-direction:column">${steps}
+    <h1 class="h1" style="margin-top:20px">Write down your recovery code</h1>
+    <p class="muted" style="font-size:15px;line-height:1.5;margin:8px 0 18px">If you forget your ${secretName()}, this code lets you set a new one. LockMe shows it only now. Write it on paper and keep it somewhere safe — not in a photo on this phone.</p>
+    <div class="code">${esc(st.code)}</div>
+    <p class="muted" style="font-size:13px;margin:12px 0 0">You can also reset with your phone's own screen lock, so keep that set up too.</p>
+    <label style="display:flex;gap:10px;align-items:center;margin-top:18px;font-size:15px;min-height:44px"><input type="checkbox" id="saved" ${st.saved?'checked':''} style="width:20px;height:20px;accent-color:#FF5B23"> I've written it down</label>
+    <button class="btn ink" style="margin-top:auto" id="finishBtn" data-a="setupFinish" ${st.saved?'':'disabled'}>${st.mode==='first'?'Finish setup':'Done'}</button></div></div>`;
+}
+
+function permsHtml(){
+  const row = (key,title,sub,req) => `<div style="background:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;min-height:60px"><div style="flex:1"><b style="font-size:15px">${title}</b><div style="font-size:12px;color:var(--muted2)">${sub}</div></div>${S.perms[key]?`<span style="font-weight:600;font-size:13px;color:var(--teal)">✓ On</span>`:`<button data-a="perm" data-k="${key}" style="height:40px;padding:0 14px;border-radius:20px;font-weight:600;font-size:13px;${req?'border:0;background:var(--orange)':'border:1.5px solid var(--ink);background:transparent'}">Turn on</button>`}</div>`;
+  return row('a11y','Accessibility service','Required · spots each app as it opens',true)
+    + row('overlay','Display over other apps','Required · shows the lock on top',true)
+    + row('battery','Battery: Unrestricted','Required · keeps LockMe running',true)
+    + row('nacc','Notification access','Recommended · hides locked apps\' notifications',false)
+    + row('usage','Usage access','Backup detector · recommended',false)
+    + row('notif','Notifications','Recommended · warns you if protection stops',false)
+    + row('camera','Camera','Optional · intruder photo',false)
+    + `<div style="background:var(--orange-pale);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:#3B2A20"><b style="color:var(--ink);font-size:14px">Accessibility greyed out?</b><br>Android blocks it for apps installed from an APK. Open App info, tap ⋮, choose Allow restricted settings, then turn on the LockMe service.</div>`;
+}
+
+/* -------- LockMe main */
+function viewMain(){
+  const t = ui.tab;
+  const navItem = (k,l,svg) => `<button data-a="tab" data-t="${k}" aria-current="${t===k}" style="flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:${t===k?'var(--ink)':'var(--muted2)'}">${svg(t===k?'#111418':'#5B6168')}${l}</button>`;
+  const ic1 = c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>`;
+  const ic2 = c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>`;
+  const ic3 = c => lockIcon(c,22);
+  const ic4 = c => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 9.2-5.1M18 11v5l2 2H8M10 20a2 2 0 0 0 4 0M3 3l18 18"/></svg>`;
+  const content = t==='apps' ? tabApps() : t==='intruders' ? tabIntruders() : t==='hidden' ? tabHidden() : tabSecurity();
+  return `<div class="${t==='security'?'grey':'light'}" style="flex:1;display:flex;flex-direction:column;min-height:0">${content}</div>
+    <nav style="height:66px;flex:none;border-top:1px solid var(--line);display:flex;background:#fff" aria-label="LockMe tabs">${navItem('apps','Apps',ic1)}${navItem('hidden','Hidden',ic4)}${navItem('intruders','Intruders',ic2)}${navItem('security','Security',ic3)}</nav>`;
+}
+
+function tabApps(){
+  const works = protectionWorks();
+  const count = Object.keys(S.rules).length;
+  const head = !S.protectionOn ? 'Protection paused' : !works ? 'Protection needs attention' : 'Protection on';
+  const sub = !S.protectionOn ? 'Your apps open without a lock' : !works ? 'Tap here to turn on the accessibility service' : `${count} ${count===1?'app':'apps'} locked · ${RELOCK[S.defaultRelock].toLowerCase()}`;
+  return `<div style="padding:40px 20px 0;display:flex;flex-direction:column;gap:12px">
+    <h1 class="h1" style="font-weight:700">LockMe</h1>
+    <div ${S.protectionOn&&!works?'data-a="tab" data-t="security" role="button" tabindex="0"':''} style="background:${S.protectionOn&&!works?'#7A2E0E':'var(--teal)'};color:#fff;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:${S.protectionOn&&!works?'pointer':'default'}">
+      <span class="tile" style="width:44px;height:44px;border-radius:12px;background:var(--orange)">${lockIcon('#111418',22)}</span>
+      <div style="flex:1"><b style="font-size:16px">${head}</b><div style="font-size:13px;color:var(--teal-text)">${sub}</div></div>${sw(S.protectionOn,'protection','Protection')}</div>
+    <input id="search" type="search" placeholder="Search apps" aria-label="Search apps" value="${esc(ui.query)}" style="height:44px;border-radius:22px;border:0;background:var(--surface);padding:0 16px;font-size:15px">
+    <div style="display:flex;gap:8px"><button class="chip ${!ui.lockedOnly?'on':''}" data-a="filter" data-v="all">All apps</button><button class="chip ${ui.lockedOnly?'on':''}" data-a="filter" data-v="locked">Locked · ${count}</button></div></div>
+    <div class="scroll pad20" id="applist">${appListHtml()}</div>`;
+}
+function appListHtml(){
+  const q = ui.query.trim().toLowerCase();
+  const match = a => !q || a.label.toLowerCase().includes(q);
+  const row = a => { const r = S.rules[a.pkg];
+    const sub = r ? `Locked · ${r.fp&&S.fingerprint?'PIN or fingerprint':secretName()} · ${RELOCK[r.relock].toLowerCase()}` : (GUARD.includes(a.pkg)?'Suggested · guards LockMe itself':'Not locked');
+    return `<div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #EEF0F2"><button data-a="sheet" data-pkg="${a.pkg}" style="flex:1;display:flex;align-items:center;gap:14px;border:0;background:none;text-align:left;padding:0;min-height:44px">${tile(a,40)}<span><b style="font-size:15px;display:block">${esc(a.label)}</b><span style="font-size:12px;color:var(--muted2)">${sub}</span></span></button>${sw(!!r,'toggleApp','Lock '+a.label)}</div>`.replace('data-a="toggleApp"','data-a="toggleApp" data-pkg="'+a.pkg+'"'); };
+  if(ui.lockedOnly){
+    const list = Object.keys(S.rules).map(appOf).filter(match).sort((x,y)=>x.label.localeCompare(y.label));
+    return list.length ? list.map(row).join('') : `<p class="muted" style="font-size:15px;padding-top:12px">Nothing locked yet. Switch on an app in All apps.</p>`;
+  }
+  let html = '', shown = new Set();
+  if(!q){
+    const sug = SUGGESTED.filter(p=>!S.rules[p]).map(p=>allApps().find(a=>a.pkg===p)).filter(Boolean).slice(0,5);
+    if(sug.length){ html += `<div style="font-size:12px;font-weight:600;color:var(--muted2);padding:12px 0 4px">Suggested to lock first</div>` + sug.map(row).join('') + `<div style="font-size:12px;font-weight:600;color:var(--muted2);padding:14px 0 4px">All apps</div>`; sug.forEach(a=>shown.add(a.pkg)); }
+  }
+  const rest = allApps().filter(a=>!shown.has(a.pkg) && match(a)).sort((x,y)=>x.label.localeCompare(y.label));
+  html += rest.length ? rest.map(row).join('') : `<p class="muted" style="font-size:15px;padding-top:12px">No apps match "${esc(ui.query)}".</p>`;
+  return html + `<p class="sample" style="margin:8px 0 14px">Sample apps</p>`;
+}
+
+function tabHidden(){
+  const list = S.hidden.slice().sort((a,b)=>b.time-a.time);
+  const mode = S.notifMode===0 ? 'hiding is off' : S.notifMode===2 ? 'hidden completely' : 'content hidden';
+  const ago = t => { const m = Math.round((Date.now()-t)/60000); return m<1?'now':m<60?m+' min ago':Math.round(m/60)+' h ago'; };
+  let body = '';
+  if(S.notifMode!==0 && !S.perms.nacc) body += `<div style="background:var(--orange-pale);border-radius:16px;padding:14px 16px;margin-bottom:12px"><b style="font-size:15px">Turn on Notification access</b><p style="font-size:13px;color:#3B2A20;margin:4px 0 10px">LockMe needs it to hide notifications of locked apps.</p><button class="btn orange" style="min-height:44px" data-a="perm" data-k="nacc">Turn on</button></div>`;
+  if(!list.length) body += `<div style="background:var(--surface);border-radius:16px;padding:18px 16px;font-size:15px;line-height:1.5;color:var(--muted)">Nothing hidden right now. Notifications from locked apps wait here until you open the app.</div>`;
+  const pkgs = [...new Set(list.map(n=>n.pkg))];
+  body += pkgs.map(pkg => { const a = appOf(pkg), items = list.filter(n=>n.pkg===pkg);
+    return `<div style="border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px"><div style="display:flex;align-items:center;gap:12px">${tile(a,36,10)}<b style="font-size:16px">${esc(a.label)} · ${items.length}</b></div>
+      ${items.slice(0,5).map(n=>`<div style="padding-top:10px"><div style="display:flex;gap:8px"><b style="font-size:14px;flex:1">${esc(n.title)}</b><span style="font-size:12px;color:var(--muted2)">${ago(n.time)}</span></div><div style="font-size:14px;color:var(--muted)">${esc(n.text)}</div></div>`).join('')}
+      ${items.length>5?`<div style="font-size:12px;color:var(--muted2);margin-top:6px">and ${items.length-5} more</div>`:''}
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn orange" style="min-height:44px;font-size:14px" data-a="hiddenOpen" data-pkg="${pkg}">Open ${esc(a.label)}</button><button class="btn line" style="min-height:44px;font-size:14px;width:auto;padding:0 18px;color:var(--ink)" data-a="hiddenClear" data-pkg="${pkg}">Clear</button></div></div>`; }).join('');
+  return `<div style="padding:40px 20px 0;display:flex;align-items:center"><h1 class="h1" style="flex:1;font-weight:700">Hidden</h1>${list.length?`<button class="chip" data-a="hiddenClearAll">Clear all</button>`:''}</div>
+    <p class="muted" style="font-size:14px;margin:6px 20px 12px">Notifications of locked apps · ${mode}</p>
+    <div class="scroll pad20">${body}<p class="small" style="margin:6px 0 18px">Kept encrypted on this phone for 7 days, or until you open the app. Tapping LockMe's notification opens the app behind your ${secretName()}.</p></div>`;
+}
+
+function viewShade(){
+  const items = sess.shade.slice().sort((a,b)=>b.time-a.time);
+  const card = n => { const a = appOf(n.pkg);
+    return `<button data-a="shadeOpen" data-id="${n.id}" style="width:100%;border:0;border-radius:20px;background:#fff;text-align:left;display:flex;gap:12px;align-items:flex-start;padding:14px;margin-bottom:8px">${n.placeholder?`<span class="tile" style="width:40px;height:40px;border-radius:12px;background:var(--teal)">${lockIcon('#FF5B23',20)}</span>`:tile(a,40,12)}<span style="flex:1;min-width:0"><span style="font-size:12px;color:var(--muted2);display:block">${n.placeholder?'LockMe':esc(a.label)} · now</span><b style="font-size:15px;display:block">${esc(n.placeholder?a.label:n.title)}</b><span style="font-size:14px;color:var(--muted);display:block">${esc(n.placeholder?n.count+' new notification'+(n.count===1?'':'s')+' · unlock to view':n.text)}</span></span></button>`; };
+  return `<div style="flex:1;display:flex;flex-direction:column;background:rgba(18,24,26,.97);padding:44px 14px 14px">
+    <div style="color:#fff;font-family:var(--display);font-size:40px;font-weight:500">9:41</div>
+    <div style="color:var(--teal-text);font-size:14px;margin:2px 0 14px">Notification panel · sample</div>
+    <div class="scroll">${items.length?items.map(card).join(''):'<p class="ttext" style="text-align:center;margin-top:40px">No notifications</p>'}</div>
+    ${items.length?`<button data-a="shadeClear" style="align-self:flex-end;margin-top:8px;height:40px;padding:0 18px;border-radius:20px;border:0;background:#2A3437;color:#fff;font-weight:600">Clear</button>`:''}</div>`;
+}
+
+function tabIntruders(){
+  const list = S.intruders.slice().sort((a,b)=>b.time-a.time);
+  const week = list.filter(e=>Date.now()-e.time<7*DAY).length;
+  const fmt = t => { const d = new Date(t); const today = new Date().toDateString()===d.toDateString(); return (today?'Today':d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); };
+  const silhouette = (w,h,c) => `<svg width="${w}" height="${h}" viewBox="0 0 150 140" aria-hidden="true"><circle cx="75" cy="52" r="30" fill="${c}"/><path d="M15 140c6-36 32-54 60-54s54 18 60 54z" fill="${c}"/></svg>`;
+  let body;
+  if(!list.length){
+    body = `<div style="background:var(--surface);border-radius:16px;padding:18px 16px;font-size:15px;line-height:1.5;color:var(--muted)">When someone gets your ${secretName()} wrong ${Math.min(S.intruderAt,S.attemptLimit)} times, the attempt shows up here${S.intruderPhoto?' with a photo from the front camera':''}.</div>`;
+  } else {
+    const [first, ...rest] = list;
+    body = `<div style="background:var(--teal);color:#fff;border-radius:20px;overflow:hidden"><div style="height:160px;background:#2E4E4A;display:flex;align-items:flex-end;justify-content:center;position:relative">${first.photo?silhouette(150,140,'#6E8F8A'):`<span style="align-self:center;color:var(--teal-text);font-size:14px">No photo (camera off)</span>`}${first.photo?'<span style="position:absolute;left:12px;top:12px;font-size:11px;font-weight:600;background:rgba(13,36,34,.85);border-radius:999px;padding:4px 9px">Front camera · preview silhouette</span>':''}</div>
+      <div style="padding:14px 16px;display:flex;align-items:center;gap:12px">${tile(appOf(first.pkg),36,10)}<div><b style="font-size:15px">${esc(first.label)} · ${fmt(first.time)}</b><div style="font-size:13px;color:var(--teal-text)">${first.attempts} wrong ${first.attempts===1?'try':'tries'}</div></div></div></div>`
+      + (rest.length?`<div style="font-size:12px;font-weight:600;color:var(--muted2);margin:14px 0 2px">Earlier</div>`:'')
+      + rest.map(e=>`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF0F2"><span style="width:48px;height:48px;border-radius:12px;background:#DDE3E2;display:flex;align-items:flex-end;justify-content:center;overflow:hidden">${silhouette(38,36,'#8FA7A3')}</span><div><b style="font-size:15px">${esc(e.label)}</b><div style="font-size:12px;color:var(--muted2)">${fmt(e.time)} · ${e.attempts} wrong ${e.attempts===1?'try':'tries'}${e.photo?'':' · no photo'}</div></div></div>`).join('');
+  }
+  return `<div style="padding:40px 20px 0;display:flex;align-items:center"><h1 class="h1" style="flex:1;font-weight:700">Intruders</h1>${list.length?`<button class="chip" data-a="delAllAsk">Delete all</button>`:''}</div>
+    <p class="muted" style="font-size:14px;margin:6px 20px 12px">${week?week+(week===1?' break-in attempt':' break-in attempts')+' this week':'No break-in attempts this week'}</p>
+    <div class="scroll pad20">${body}<p class="small" style="margin:14px 0 18px">Photos are encrypted, open only inside LockMe and delete themselves after 30 days.</p></div>`;
+}
+
+function tabSecurity(){
+  const group = rows => `<div style="background:#fff;border-radius:16px">${rows.join('<div style="height:1px;background:#EEF0F2;margin-left:16px"></div>')}</div>`;
+  const label = t => `<div style="font-size:13px;font-weight:600;color:var(--muted);margin:18px 4px 8px">${t}</div>`;
+  const srow = (title,sub,on,action,disabled) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 14px 10px 16px;min-height:54px"><div style="flex:1"><div style="font-size:15px">${title}</div>${sub?`<div style="font-size:12px;color:var(--muted2)">${sub}</div>`:''}</div>${sw(on,action,title,disabled)}</div>`;
+  const vrow = (title,sub,value,action) => `<button data-a="${action}" style="width:100%;border:0;background:none;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 16px;min-height:54px"><span style="flex:1"><span style="font-size:15px;display:block">${title}</span>${sub?`<span style="font-size:12px;color:var(--muted2)">${sub}</span>`:''}</span><span style="font-size:14px;color:var(--muted2)">${value} ›</span></button>`;
+  const nrow = (title,sub,v) => `<button data-a="notifMode" data-v="${v}" role="radio" aria-checked="${S.notifMode===v}" style="width:100%;border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;min-height:54px"><span style="flex:1"><span style="font-size:15px;display:block;font-weight:${S.notifMode===v?600:400}">${title}</span><span style="font-size:12px;color:var(--muted2);line-height:1.45">${sub}</span></span><span aria-hidden="true" style="width:20px;height:20px;border-radius:10px;flex:none;box-sizing:border-box;${S.notifMode===v?'border:6px solid var(--orange)':'border:2px solid #8A9097'}"></span></button>`;
+  const crow = (title,sub,v) => `<button data-a="recentsMode" data-v="${v}" role="radio" aria-checked="${S.recentsMode===v}" style="width:100%;border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;min-height:54px"><span style="flex:1"><span style="font-size:15px;display:block;font-weight:${S.recentsMode===v?600:400}">${title}</span><span style="font-size:12px;color:var(--muted2);line-height:1.45">${sub}</span></span><span aria-hidden="true" style="width:20px;height:20px;border-radius:10px;flex:none;box-sizing:border-box;${S.recentsMode===v?'border:6px solid var(--orange)':'border:2px solid #8A9097'}"></span></button>`;
+  const method = S.credType==='pin' ? S.pinLength+'-digit PIN' : S.credType==='pattern' ? 'Pattern' : 'Password';
+  const typeRow = S.credType==='pin' ? srow('Shuffle keypad','Digits move each time, so smudges and onlookers learn nothing',S.shuffle,'shuffle')
+    : S.credType==='pattern' ? srow('Invisible pattern','Hide the trail while you draw',S.invisible,'invisible') : null;
+  return `<div class="scroll" style="padding:40px 16px 20px"><h1 class="h1" style="font-weight:700;margin:0 4px">Security</h1>
+    ${label('What LockMe needs')}${permsHtml()}
+    ${label('Unlock')}${group([vrow('Unlock method','',method,'changeSecret'), srow('Fingerprint','Unlock with your fingerprint; your '+secretName()+' always works too',S.fingerprint,'fingerprint')].concat(typeRow?[typeRow]:[]))}
+    ${label('Wrong guesses')}${group([vrow('Pause after','Then 30 s, 1 min, 5 min, 15 min',S.attemptLimit+' wrong tries','cycleLimit'), srow('Intruder photo',S.perms.camera?'Front camera, quietly, on wrong try '+Math.min(S.intruderAt,S.attemptLimit):'Needs the camera permission',S.intruderPhoto,'intruderPhoto'), vrow('Photo on wrong try','',String(S.intruderAt),'cycleAt'), srow('Lock the phone after 10 wrong tries','Sends the phone to its own lock screen · uses device admin',S.lockPhone&&S.perms.admin,'lockPhone')])}
+    ${label('Keep LockMe switched on')}${group([srow('Lock Settings and Play Store','Nobody can force-stop, switch off or uninstall LockMe without your '+secretName(),S.guard,'guard'), srow('Uninstall protection',"LockMe can't be removed until you turn this off here · uses device admin",S.perms.admin,'admin'), srow('Ask to lock new apps','A notification each time you install an app',S.askNew,'askNew')])}
+    <div id="notifsSection">${label('Notifications of locked apps')}</div>${group([
+      nrow('Hide content','Default · LockMe shows "WhatsApp · 2 new notifications" instead. Tap it to open the app behind your '+secretName()+'.',1),
+      nrow('Hide completely','Nothing shows. Read them in LockMe\'s Hidden tab.',2),
+      nrow('Show as usual','Locked apps\' notifications show what they say.',0)].concat(S.perms.nacc?[]:[vrow('Notification access','Needed to hide notifications','Turn on','naccOn')]))}
+    <p style="font-size:12px;color:var(--muted2);line-height:1.5;margin:8px 4px 0">Calls, alarms, music and other ongoing notifications are never hidden. A pop-up may show for a moment before LockMe hides it. For the lock screen too, turn on Settings › Notifications › Lock screen notifications › Hide content.</p>
+    <div id="recentsSection">${label('Recent apps')}</div>${group([
+      crow('Cover locked apps only','Default · a LockMe card covers each locked app\'s preview. Other apps stay visible; a preview may show for a moment while you swipe.',2),
+      crow('Cover Recent apps','Hides every preview until you enter your '+secretName()+'. The most private choice.',1),
+      crow('Off','Locked apps still need your '+secretName()+', but their previews can be seen.',0),
+      srow('Fingerprint on the cover','Where your phone allows it · your '+secretName()+' always works',S.recentsFp,'recentsFp',S.recentsMode===0)])}
+    <div style="background:var(--mint);border-radius:14px;padding:12px 14px;font-size:12px;line-height:1.5;color:#0D2422;margin-top:8px">${S.perms.a11y?'':'Needs the accessibility service: backup mode can\'t hide previews. '}<b>Why previews show.</b> Android keeps a picture of each app when you leave it, and only that app can blank it, so LockMe covers the Recent apps screen instead.</div>
+    <div style="margin-top:8px">${group([vrow('Samsung Secure Folder','Apps inside close when it locks and leave no preview at all','Open','secureFolder')])}</div>
+    ${label('New locks')}${group([vrow('Lock again','Used when you switch on a new app',RELOCK[S.defaultRelock],'cycleRelock')])}
+    ${label('Recovery')}${group([vrow('New recovery code','The old code stops working','','newCodeAsk')])}
+    ${label('About')}<p class="muted" style="font-size:13px;line-height:1.55;margin:0 4px">LockMe 1.1.0 · PC preview. In the app nothing ever leaves the phone: there is no internet permission, settings and photos are encrypted with a key in the phone's secure hardware, and your ${secretName()} is kept only as a salted hash.</p></div>`;
+}
+
+/* -------- per-app sheet, dialogs, fingerprint prompt */
+function viewSheet(){
+  const a = appOf(ui.sheet), r = S.rules[a.pkg];
+  const chips = RELOCK.map((l,i)=>`<button class="chip" data-a="relock" data-v="${i}" style="${r&&r.relock===i?'background:var(--ink);color:#fff':'background:#fff;box-shadow:inset 0 0 0 1.5px #D5D9DD'};margin:0 8px 8px 0">${l}</button>`).join('');
+  return `<div class="scrim" data-a="sheetClose"><div class="sheet" data-stop>
+    <div class="handle"></div>
+    <div style="display:flex;align-items:center;gap:14px">${tile(a,48,14)}<div style="flex:1"><h2 class="h2">${esc(a.label)}</h2><div style="font-size:13px;color:var(--muted2)">${r?'Locked since '+new Date(r.since).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'Not locked'}</div></div>${sw(!!r,'sheetLock','Lock '+a.label)}</div>
+    ${r?`<div style="display:flex;align-items:center;gap:12px;margin-top:18px"><div style="flex:1"><b style="font-size:15px">Allow fingerprint</b><div style="font-size:12px;color:var(--muted2)">${S.fingerprint?'Your '+secretName()+' still works as backup':'Fingerprint is off for all apps in Security'}</div></div>${sw(r.fp,'sheetFp','Allow fingerprint',!S.fingerprint)}</div>
+    <div style="font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 8px">Lock again</div><div style="display:flex;flex-wrap:wrap">${chips}</div>
+    <p style="font-size:12px;color:var(--muted2);line-height:1.45;margin:2px 0 0">Going to another app and back within this time won't ask again. Turning the screen off always locks it again.</p>
+    <div style="font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px">Notifications</div>
+    <div style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px"><div style="flex:1"><b style="font-size:15px">${S.notifMode===0?'Shown as usual':S.notifMode===2?'Hidden completely':'Content hidden'}</b><div style="font-size:12px;color:var(--muted2)">${S.notifMode!==0&&!S.perms.nacc?'Needs Notification access to work':S.notifMode===0?'The app\'s notifications show what they say':S.notifMode===2?'Nothing shows; read them in LockMe\'s Hidden tab':'Shows "'+esc(a.label)+' · new notification" instead'}</div></div><button class="link lo" data-a="changeNotifs">Change</button></div>
+    <div style="font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 8px">Preview in Recent apps</div>
+    <div style="display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px 10px 14px"><span style="width:34px;height:44px;border-radius:8px;background:${S.recentsMode?'var(--teal)':'#D5D9DD'};display:grid;place-items:center;flex:none">${S.recentsMode?lockIcon('#FF5B23',16):''}</span><div style="flex:1"><b style="font-size:15px">${S.recentsMode?'Hidden':'Visible'}</b><div style="font-size:12px;color:var(--muted2)">${S.recentsMode===2?'Its card is covered in Recent apps':S.recentsMode===1?'Recent apps is covered until you enter your '+secretName():'Recent apps protection is off'}</div></div><button class="link lo" data-a="changeRecents">Change</button></div>
+    <div style="background:var(--orange-pale);border-radius:16px;padding:14px 16px;margin-top:12px"><b style="font-size:15px">Want no trace at all?</b><p style="font-size:13px;line-height:1.5;color:#3B2A20;margin:4px 0 10px">Move ${esc(a.label)} into Samsung Secure Folder. It's closed whenever Secure Folder locks, so no preview is left behind.</p><button data-a="secureFolder" style="height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:14px">Open Secure Folder</button></div>`
+    :`<p class="muted" style="font-size:14px;margin:16px 0 0">Switch the lock on to choose how ${esc(a.label)} unlocks.</p>`}
+    <button class="btn ink" style="margin-top:20px" data-a="sheetClose">Done</button></div></div>`;
+}
+function viewDialog(){
+  const d = ui.dialog;
+  return `<div class="scrim" style="justify-content:center"><div class="dialog" role="dialog" aria-modal="true" aria-label="${esc(d.title)}"><h2 class="h2" style="font-size:20px">${esc(d.title)}</h2>${d.code?`<div class="code" style="background:var(--surface);margin-top:14px">${esc(d.code)}</div>`:''}<p class="muted" style="font-size:15px;line-height:1.5;margin:10px 0 0">${esc(d.text)}</p><div class="acts">${d.cancel?`<button data-a="dialogNo">${esc(d.cancel)}</button>`:''}<button data-a="dialogYes">${esc(d.ok)}</button></div></div></div>`;
+}
+function viewFp(){
+  const f = ui.fp;
+  const title = f.for==='recents' ? 'Show Recent apps' : f.for==='screenlock' ? 'Reset your LockMe '+secretName() : ui.lock && ui.lock.mode!=='app' ? 'Unlock LockMe' : 'Unlock '+(ui.lock?appOf(ui.lock.pkg).label:'');
+  const sub = f.for==='screenlock' ? "Confirm it's your phone with its own PIN or fingerprint" : 'Touch the fingerprint sensor';
+  return `<div class="scrim"><div class="sheet" style="text-align:center;padding-bottom:26px"><div class="handle"></div><b style="font-size:18px">${esc(title)}</b><p class="muted" style="font-size:14px;margin:6px 0 18px">${sub}</p>
+    <button data-a="fpOk" style="width:84px;height:84px;border-radius:42px;border:2px solid var(--orange);background:var(--orange-pale);display:grid;place-items:center;margin:0 auto" aria-label="Simulate a fingerprint">${fpIcon('#C2410C',40)}</button>
+    <p class="sample" style="margin:10px 0 14px">Preview: click the sensor to simulate ${f.for==='screenlock'?'your phone screen lock':'a fingerprint'}</p>
+    <div style="display:flex;gap:10px"><button class="btn line" data-a="fpCancel">${f.for==='screenlock'?'Cancel':'Use '+secretName()}</button><button class="btn line" style="border-color:#B42318;color:#B42318" data-a="fpBad">Wrong finger</button></div></div></div>`;
+}
+
+/* -------- forgot PIN */
+function viewRecovery(){
+  const rem = lockoutRemaining();
+  return `<div class="grey" style="flex:1;display:flex;flex-direction:column"><div class="scroll" style="padding:40px 20px 16px;display:flex;flex-direction:column">
+    <button class="link" style="align-self:flex-start;color:var(--ink);font-size:15px" data-a="recoveryBack">‹ Back</button>
+    <h1 class="h1" style="margin-top:4px">Forgot your ${secretName()}?</h1>
+    <p class="muted" style="font-size:15px;line-height:1.5;margin:8px 0 16px">Prove it's your phone, then set a new LockMe ${secretName()}. Your locked apps and settings stay as they are.</p>
+    <div style="background:#fff;border-radius:18px;padding:18px;box-shadow:inset 0 0 0 2px var(--orange);margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">Use your phone's screen lock</b><span style="font-size:11px;font-weight:700;background:var(--orange-soft);color:#9A3412;border-radius:999px;padding:3px 8px">Best</span></div><p class="muted" style="font-size:14px;line-height:1.5;margin:6px 0 12px">Confirm with the PIN, pattern or fingerprint you use to unlock your phone.</p><button class="btn orange" data-a="screenLockAsk">Verify with screen lock</button></div>
+    <form data-form="recovery" style="background:#fff;border-radius:18px;padding:18px"><b style="font-size:16px">Use your recovery code</b><p class="muted" style="font-size:14px;margin:6px 0 10px">The 12-character code LockMe showed once during setup.</p>
+      <label for="code" style="font-size:13px;font-weight:600;color:var(--muted)">Recovery code</label><input id="code" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="display:block;width:100%;height:48px;border-radius:12px;border:1.5px solid var(--grey);padding:0 14px;font-size:16px;letter-spacing:.08em;margin-top:6px;text-transform:uppercase">
+      <button class="btn line" style="margin-top:10px;color:var(--ink)" type="submit" ${rem?'disabled':''}>Check code</button></form>
+    <p class="err light" id="status">${esc(ui.status || (rem?'Too many wrong tries. Try a code again in '+dur(rem)+'.':''))}</p>
+    <p class="muted" style="font-size:13px;line-height:1.5;margin-top:auto">There is no email or security-question reset: LockMe has no internet, and questions are easy to guess. Wrong codes count toward the cooldown.</p></div></div>`;
+}
+
+/* ------------------------------------------------------------------ after render: pattern, inputs */
+function afterRender(){
+  const pat = $('#pattern'); if(pat) setupPattern(pat);
+  const search = $('#search');
+  if(search) search.oninput = () => { ui.query = search.value; const l = $('#applist'); if(l) l.innerHTML = appListHtml(); };
+  const saved = $('#saved'); if(saved) saved.onchange = () => { ui.setup.saved = saved.checked; $('#finishBtn').disabled = !saved.checked; };
+  document.querySelectorAll('form[data-form]').forEach(f => f.onsubmit = e => { e.preventDefault(); onForm(f.dataset.form); });
+  const pw = $('#pw'); if(pw && ui.screen==='lock') pw.focus();
+}
+
+function setupPattern(svg){
+  const invisible = ui.screen!=='setup' && S.invisible;
+  const C = [48,138,228], pts = []; for(let r=0;r<3;r++) for(let c=0;c<3;c++) pts.push([C[c],C[r]]);
+  let path = [], drawing = false, finger = null, error = false;
+  const draw = () => {
+    const show = !invisible || error, col = error ? '#E5484D' : '#FF5B23';
+    let s = '';
+    if(show && path.length){ s += `<polyline points="${path.map(i=>pts[i].join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if(drawing && finger){ const l = pts[path[path.length-1]]; s += `<line x1="${l[0]}" y1="${l[1]}" x2="${finger[0]}" y2="${finger[1]}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".5"/>`; } }
+    pts.forEach((p,i) => { const on = show && path.includes(i); s += on ? `<circle cx="${p[0]}" cy="${p[1]}" r="22" fill="${col}" opacity=".18"/><circle cx="${p[0]}" cy="${p[1]}" r="9" fill="${col}"/>` : `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#6E8F8A"/>`; });
+    s += `<rect x="0" y="0" width="276" height="276" fill="transparent"/>`;
+    svg.innerHTML = s;
+  };
+  const pos = e => { const b = svg.getBoundingClientRect(); return [(e.clientX-b.left)*276/b.width, (e.clientY-b.top)*276/b.height]; };
+  const hit = p => pts.findIndex(q => (q[0]-p[0])**2 + (q[1]-p[1])**2 < 34*34);
+  const add = i => { if(i<0 || path.includes(i)) return; if(path.length){ const a = path[path.length-1], r1=Math.floor(a/3), c1=a%3, r2=Math.floor(i/3), c2=i%3; if((r1+r2)%2===0 && (c1+c2)%2===0){ const m = ((r1+r2)/2)*3 + (c1+c2)/2; if(!path.includes(m)) path.push(m); } } path.push(i); };
+  svg.onpointerdown = e => { if(ui.screen!=='setup' && lockoutRemaining()) return; svg.setPointerCapture(e.pointerId); path = []; error = false; drawing = true; finger = pos(e); add(hit(finger)); draw(); };
+  svg.onpointermove = e => { if(!drawing) return; finger = pos(e); add(hit(finger)); draw(); };
+  svg.onpointerup = () => { if(!drawing) return; drawing = false; draw(); if(!path.length) return;
+    const p = path.join('-'), n = path.length;
+    if(n < 4){ error = true; draw(); setStatus('Join at least 4 dots'); setTimeout(()=>{ path=[]; error=false; draw(); }, 700); return; }
+    if(ui.screen==='lock') submitLock(p, () => { error = true; draw(); setTimeout(()=>{ path=[]; error=false; draw(); }, 700); });
+    else if(ui.screen==='recents') submitRecents(p, () => { error = true; draw(); setTimeout(()=>{ path=[]; error=false; draw(); }, 700); });
+    else { path = []; draw(); setupAccept(p); } };
+  draw();
+}
+function setStatus(t){ const s = $('#status'); if(s) s.textContent = t; if(ui.screen==='setup') ui.setup.err = t; else if(ui.screen==='recents') ui.rc.status = t; else ui.status = t; }
+
+/* ------------------------------------------------------------------ lock screen logic */
+function submitLock(secret, onWrong){
+  const L = ui.lock; if(!L || L.checking || lockoutRemaining()) return;
+  if(checkSecret(secret)) return lockSuccess();
+  const started = registerFailure(), n = S.failCount, at = Math.min(S.intruderAt, S.attemptLimit);
+  if(n >= at || sess.streakId){
+    let e = S.intruders.find(x=>x.id===sess.streakId);
+    if(!e){ e = {id:Date.now(), pkg:L.pkg==='lockme'?'lockme':L.pkg, label:L.pkg==='lockme'?'LockMe':appOf(L.pkg).label, time:Date.now(), attempts:n, photo:false}; S.intruders.push(e); sess.streakId = e.id; }
+    e.time = Date.now(); e.attempts = n; if(n===at && S.intruderPhoto && S.perms.camera) e.photo = true; save();
+  }
+  L.entry = ''; if(S.shuffle) ui.padOrder = shuffled();
+  if(S.lockPhone && S.perms.admin && n>=10 && n%10===0){ sess.screenOff = true; sess.unlocked.clear(); sess.selfUnlocked = false; ui.status=''; render(); return; }
+  if(started){ ui.status=''; render(); return; }
+  const left = S.attemptLimit - n;
+  ui.status = left>0 ? `Wrong ${secretName()}. ${left} ${left===1?'try':'tries'} left before a pause.` : `Wrong ${secretName()}.`;
+  if(onWrong){ onWrong(); setStatus(ui.status); } else render();
+}
+function submitRecents(secret, onWrong){
+  if(lockoutRemaining()) return;
+  if(checkSecret(secret)){ resetFailures(); ui.rc.passed = true; ui.rc.entry = ''; ui.rc.status = ''; render(); return; }
+  const started = registerFailure(), n = S.failCount, at = Math.min(S.intruderAt, S.attemptLimit);
+  if(n >= at || sess.streakId){
+    let e = S.intruders.find(x=>x.id===sess.streakId);
+    if(!e){ e = {id:Date.now(), pkg:'recents', label:'Recent apps', time:Date.now(), attempts:n, photo:false}; S.intruders.push(e); sess.streakId = e.id; }
+    e.time = Date.now(); e.attempts = n; save();
+  }
+  ui.rc.entry = ''; if(S.shuffle) ui.padOrder = shuffled();
+  const left = S.attemptLimit - n;
+  ui.rc.status = started ? '' : left>0 ? `Wrong ${secretName()}. ${left} ${left===1?'try':'tries'} left before a pause.` : `Wrong ${secretName()}.`;
+  if(onWrong && !started){ onWrong(); setStatus(ui.rc.status); } else render();
+}
+function lockSuccess(){
+  const L = ui.lock; resetFailures(); ui.status = '';
+  if(L.mode==='self'){ sess.selfUnlocked = true; sess.selfLeftAt = 0; go('main'); return; }
+  if(L.mode==='verify'){ sess.selfUnlocked = true; startSetup('change'); return; }
+  sess.unlocked.add(L.pkg); delete sess.leftAt[L.pkg]; sess.current = L.pkg; clearHidden(L.pkg); go('app',{app:L.pkg});
+}
+function setupAccept(value){
+  const st = ui.setup;
+  if(!st.first){ st.first = value; st.entry=''; st.err=''; render(); return; }
+  if(st.first !== value){ st.first = null; st.entry=''; st.err = "They didn't match. Start again."; render(); return; }
+  setSecret(st.type, value); resetFailures();
+  if(st.mode==='first'){ st.step = 2; render(); return; }
+  if(st.newCode){ st.code = newRecoveryCode(); st.saved = false; st.step = 3; render(); return; }
+  finishSetup();
+}
+function finishSetup(){
+  const st = ui.setup;
+  if(st.mode==='first'){ S.setupDone = true; applyGuard(S.guard); sess.selfUnlocked = true; save(); go('main',{tab:'apps'}); toast('Setup done. Switch on the apps you want to lock.'); return; }
+  if(st.mode==='change'){ go('main',{tab:'security'}); toast('Your new '+secretName()+' is set'); return; }
+  // reset after "Forgot PIN": back to the lock screen
+  showLock(st.lockPkg || 'lockme', st.lockMode || 'self');
+}
+function onForm(kind){
+  if(kind==='lock'){ const v = $('#pw').value; if(v) submitLock(v); }
+  else if(kind==='recents'){ const v = $('#pw').value; if(v) submitRecents(v); }
+  else if(kind==='setup'){ A.setupNext(); }
+  else if(kind==='recovery'){
+    if(lockoutRemaining()) return;
+    const v = $('#code').value;
+    if(v.toUpperCase().replace(/[^A-Z0-9]/g,'').length < 12){ ui.status = 'The code has 12 letters and numbers.'; render(); return; }
+    if(checkRecovery(v)){ resetFailures(); ui.status=''; startSetup('reset', true); Object.assign(ui.setup, {lockPkg:ui.recovery.pkg, lockMode:ui.recovery.mode}); return; }
+    const started = registerFailure(); ui.status = started ? 'Wrong code. Try again in '+dur(started)+'.' : "That code isn't right."; render();
+  }
+}
+
+/* ------------------------------------------------------------------ actions */
+const A = {
+  open: d => openApp(d.pkg),
+  sysHome(){ if(sess.screenOff) return; leaveForeground(); go('home'); },
+  sysBack(){ if(sess.screenOff) return;
+    if(ui.fp){ ui.fp=null; render(); return; } if(ui.sheet||ui.dialog){ ui.sheet=null; ui.dialog=null; render(); return; }
+    if(ui.screen==='recovery') return A.recoveryBack();
+    if(ui.screen==='shade'){ const b = ui.beforeShade||{screen:'home'}; go(b.screen==='shade'?'home':b.screen,{app:b.app}); return; }
+    if(ui.screen==='setup' && ui.setup.mode!=='first') return A.setupCancel();
+    if(ui.screen==='home' || (ui.screen==='setup' && ui.setup.mode==='first')) return;
+    leaveForeground(); go('home'); },
+  sysRecents(){ if(sess.screenOff) return; leaveForeground(); ui.rc = {entry:'', passed:false, status:''}; ui.padOrder = S.shuffle ? shuffled() : null; go('recents');
+    if(recentsGuarded() && S.recentsMode===1 && S.fingerprint && S.recentsFp && !lockoutRemaining() && sess.recents.some(p=>p!=='launcher')) setTimeout(()=>{ if(ui.screen==='recents' && !ui.rc.passed){ ui.fp = {for:'recents'}; render(); } }, 350); },
+  closeAll(){ sess.recents = []; render(); },
+  forgotRecents(){ ui.recovery = {pkg:'lockme', mode:'self'}; ui.status=''; go('recovery'); },
+  recentsMode(d){ S.recentsMode = +d.v; save(); render(); },
+  recentsFp(){ S.recentsFp = !S.recentsFp; save(); render(); },
+  secureFolder(){ toast('In the app, this opens Samsung Secure Folder (or shows where to set it up).'); },
+  changeRecents(){ ui.sheet = null; ui.tab = 'security'; ui.jumpTo = '#recentsSection'; render(); },
+  changeNotifs(){ ui.sheet = null; ui.tab = 'security'; ui.jumpTo = '#notifsSection'; render(); },
+  notifMode(d){ S.notifMode = +d.v; save(); render(); },
+  naccOn(){ A.perm({k:'nacc'}); },
+  sendNotif(){ receiveNotif(); },
+  openShade(){ if(sess.screenOff) return; if(ui.screen!=='shade') ui.beforeShade = {screen:ui.screen, app:ui.app}; ui.nbanner = null; go('shade'); },
+  shadeOpen(d){ const n = sess.shade.find(x=>x.id===+d.id); if(!n) return; sess.shade = sess.shade.filter(x=>x!==n); ui.nbanner = null; openApp(n.pkg); },
+  shadeClear(){ sess.shade = []; render(); },
+  nbannerOpen(){ const nb = ui.nbanner; ui.nbanner = null; if(nb.shadeId) sess.shade = sess.shade.filter(x=>x.id!==nb.shadeId); openApp(nb.pkg); },
+  hiddenOpen(d){ sess.unlocked.add(d.pkg); clearHidden(d.pkg); openApp(d.pkg); },
+  hiddenClear(d){ clearHidden(d.pkg); render(); },
+  hiddenClearAll(){ S.hidden.forEach(n=>clearHidden(n.pkg)); S.hidden = []; save(); render(); },
+  screenToggle(){
+    if(!sess.screenOff){ sess.screenOff = true; sess.unlocked.clear(); sess.leftAt = {}; sess.selfUnlocked = false; ui.fp=null; ui.sheet=null; render(); return; }
+    sess.screenOff = false;
+    if(ui.screen==='app' && S.rules[ui.app] && onForeground(ui.app)) { showLock(ui.app,'app'); return; }
+    if(ui.screen==='main'){ showLock('lockme','self'); return; }
+    render();
+  },
+  installApp(){ if(S.extraInstalled){ toast('Notes is already installed. Reset the preview to try again.'); return; } S.extraInstalled = true; save(); if(S.setupDone && S.askNew) ui.banner = EXTRA_APP; render(); },
+  bannerLock(){ lockApp(ui.banner.pkg); toast(ui.banner.label+' is now locked'); ui.banner = null; render(); },
+  bannerClose(){ ui.banner = null; render(); },
+  resetAsk(){ const b = $('#resetBtn'); if(b.dataset.armed){ localStorage.removeItem(KEY); location.reload(); return; } b.dataset.armed = '1'; b.textContent = 'Click again to erase'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Reset preview'; }, 4000); },
+  // lock screen
+  digit(d){ if(ui.screen==='recents'){ const R = ui.rc; if(lockoutRemaining() || R.entry.length>=8) return; R.entry += d.d; R.status=''; if(R.entry.length===S.pinLength){ const v = R.entry; render(); setTimeout(()=>submitRecents(v), 120); return; } render(); return; }
+    if(ui.screen==='setup'){ const st = ui.setup; if(st.entry.length>=8) return; st.entry += d.d; st.err=''; if(st.first && st.entry.length===st.first.length) return setupAccept(st.entry); render(); return; }
+    const L = ui.lock; if(lockoutRemaining() || L.entry.length>=8) return; L.entry += d.d; ui.status=''; if(L.entry.length===S.pinLength){ const v = L.entry; render(); setTimeout(()=>submitLock(v), 120); return; } render(); },
+  del(){ if(ui.screen==='recents'){ ui.rc.entry = ui.rc.entry.slice(0,-1); render(); return; } if(ui.screen==='setup'){ ui.setup.entry = ui.setup.entry.slice(0,-1); render(); return; } ui.lock.entry = ui.lock.entry.slice(0,-1); render(); },
+  fpOpen(){ ui.fp = {for: ui.screen==='recents' ? 'recents' : 'lock'}; render(); },
+  fpOk(){ const f = ui.fp; ui.fp = null; if(f.for==='recents'){ resetFailures(); ui.rc.passed = true; render(); return; } if(f.for==='screenlock'){ resetFailures(); ui.status=''; startSetup('reset', false); Object.assign(ui.setup,{lockPkg:ui.recovery.pkg, lockMode:ui.recovery.mode}); return; } lockSuccess(); },
+  fpBad(){ toast('Not recognised. Try again or use your '+secretName()+'.'); },
+  fpCancel(){ ui.fp = null; render(); },
+  forgot(){ ui.recovery = {pkg:ui.lock.pkg, mode:ui.lock.mode}; ui.status=''; go('recovery'); },
+  lockLeave(){ if(ui.lock.mode==='verify'){ go('main',{tab:'security'}); return; } leaveForeground(); go('home'); },
+  recoveryBack(){ ui.status=''; showLock(ui.recovery.pkg, ui.recovery.mode); },
+  screenLockAsk(){ ui.fp = {for:'screenlock'}; render(); },
+  // setup
+  setupType(d){ const st = ui.setup; st.type = d.t; st.first = null; st.entry = ''; st.err = ''; render(); },
+  setupNext(){ const st = ui.setup; const v = st.type==='password' ? ($('#pw')||{}).value||'' : st.entry; if(v.length<4){ st.err = st.type==='password'?'Use at least 4 characters':'Use at least 4 digits'; render(); return; } setupAccept(v); },
+  setupCancel(){ go('main',{tab:'security'}); },
+  setupPermsDone(){ const st = ui.setup; if(!protectionWorks()) toast("LockMe can't lock apps until the accessibility service is on. You can finish this later on the Security tab."); st.code = newRecoveryCode(); st.saved = false; st.step = 3; render(); },
+  setupFinish(){ finishSetup(); },
+  perm(d){ S.perms[d.k] = true; save(); toast(d.k==='camera'||d.k==='notif' ? 'In the app, Android asks you to allow this.' : 'In the app, this opens Android Settings to turn it on.'); },
+  // main
+  tab(d){ ui.tab = d.t; ui.sheet = null; render(); },
+  protection(){ S.protectionOn = !S.protectionOn; save(); render(); },
+  filter(d){ ui.lockedOnly = d.v==='locked'; render(); },
+  toggleApp(d){ if(S.rules[d.pkg]){ unlockApp(d.pkg); if(GUARD.includes(d.pkg)) S.guard = false; save(); } else lockApp(d.pkg); render(); },
+  sheet(d){ ui.sheet = d.pkg; render(); },
+  sheetClose(){ ui.sheet = null; render(); },
+  sheetLock(){ const p = ui.sheet; if(S.rules[p]) unlockApp(p); else lockApp(p); render(); },
+  sheetFp(){ const r = S.rules[ui.sheet]; if(r){ r.fp = !r.fp; save(); render(); } },
+  relock(d){ const r = S.rules[ui.sheet]; if(r){ r.relock = +d.v; save(); render(); } },
+  delAllAsk(){ ui.dialog = {title:'Delete all break-in records?', text:'Every record and photo is deleted for good.', ok:'Delete', cancel:'Cancel', yes:()=>{ S.intruders = []; save(); }}; render(); },
+  dialogYes(){ const d = ui.dialog; ui.dialog = null; if(d.yes) d.yes(); render(); },
+  dialogNo(){ ui.dialog = null; render(); },
+  // security
+  changeSecret(){ showLock('lockme','verify'); },
+  fingerprint(){ S.fingerprint = !S.fingerprint; save(); render(); },
+  shuffle(){ S.shuffle = !S.shuffle; save(); render(); },
+  invisible(){ S.invisible = !S.invisible; save(); render(); },
+  cycleLimit(){ S.attemptLimit = S.attemptLimit===3?5:S.attemptLimit===5?10:3; save(); render(); },
+  cycleAt(){ S.intruderAt = S.intruderAt===2?3:S.intruderAt===3?5:2; save(); render(); },
+  intruderPhoto(){ S.intruderPhoto = !S.intruderPhoto; if(S.intruderPhoto && !S.perms.camera){ S.perms.camera = true; toast('In the app, Android asks you to allow the camera.'); } save(); render(); },
+  lockPhone(){ S.lockPhone = !(S.lockPhone && S.perms.admin); if(S.lockPhone && !S.perms.admin){ S.perms.admin = true; toast('In the app, Android asks you to activate LockMe as a device admin.'); } save(); render(); },
+  guard(){ applyGuard(!S.guard); render(); },
+  admin(){ S.perms.admin = !S.perms.admin; if(!S.perms.admin) S.lockPhone = false; else toast('In the app, Android asks you to activate LockMe as a device admin.'); save(); render(); },
+  askNew(){ S.askNew = !S.askNew; save(); render(); },
+  cycleRelock(){ S.defaultRelock = (S.defaultRelock+1)%5; save(); render(); },
+  newCodeAsk(){ ui.dialog = {title:'Make a new recovery code?', text:'Your old code will stop working. The new one is shown only once.', ok:'Make new code', cancel:'Cancel', yes:()=>{ const c = newRecoveryCode(); setTimeout(()=>{ ui.dialog = {title:'Your new recovery code', code:c, text:"Write it on paper now. LockMe won't show it again.", ok:"I've written it down"}; render(); }, 0); }}; render(); }
+};
+
+document.addEventListener('click', e => {
+  const stop = e.target.closest('[data-stop]'); const el = e.target.closest('[data-a]');
+  if(!el) return;
+  if(stop && !stop.contains(el)) return;
+  if(stop && el.classList.contains('scrim')) return;
+  if(el.disabled) return;
+  const f = A[el.dataset.a]; if(f){ e.preventDefault(); f(el.dataset); }
+});
+document.addEventListener('keydown', e => {
+  const el = e.target.closest && e.target.closest('[role="button"][data-a]');
+  if(el && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); A[el.dataset.a](el.dataset); }
+});
+
+/* Cooldown timer: refresh the countdown once a second. */
+setInterval(() => {
+  if(sess.screenOff) return;
+  if(ui.screen==='lock'){ const rem = lockoutRemaining(); const cd = $('#cd'); if(cd && rem){ const s = Math.ceil(rem/1000); cd.textContent = Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); } else if(cd || (!cd && rem)) render(); }
+  if(ui.screen==='recovery' && S.lockoutEnd && !lockoutRemaining()){ ui.status=''; render(); }
+  if(ui.screen==='recents' && ui.rcCover){ const rem = lockoutRemaining(); const cd = $('#cd2'); if(cd && rem){ const s = Math.ceil(rem/1000); cd.textContent = Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); } else if(cd && !rem) render(); }
+}, 500);
+
+/* Fit the phone to the window. */
+function fit(){
+  const box = $('#phonebox'), ph = $('#phone');
+  const avail = Math.max(420, window.innerHeight - 56);
+  const s = Math.min(1, avail/868, (window.innerWidth - 32)/414);
+  ph.style.transform = `scale(${s})`; box.style.width = (414*s)+'px'; box.style.height = (868*s)+'px';
+}
+window.addEventListener('resize', fit); fit();
+
+if(!S.setupDone){ ui.screen = 'setup'; ui.setup = {mode:'first',step:1,type:'pin',first:null,entry:'',err:'',newCode:true}; }
+else { ui.screen = 'home'; }
+render();
+}
+</script>
+</body>
+</html>

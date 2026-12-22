@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+import Bars from '../components/Bars.astro';
+import { jobs } from '../data/site';
+const lolc = jobs[1].results!, eimsky = jobs[2].results!;
+const layers = [
+  ['Screens', 'React', ''], ['Services and APIs', 'Java, Spring Boot', 'k'], ['Events', 'Kafka', 'g'],
+  ['Data', 'Oracle, MySQL, Liquibase', 'g'], ['Reports', 'JasperReports, BI Reports', ''],
+  ['Delivery', 'Docker, Kubernetes, Jenkins, Argo CD, Azure', ''],
+];
+---
+<Base title="Work, Isuru Dilantha" path="work.html"
+  description="Core banking microservices, an SAP-connected claims system and a recruitment portal: what Isuru Dilantha has built at work, and what changed.">
+  <div class="day page-head"><div class="wrap">
+    <Top current="Work" />
+    <h1 id="content" tabindex="-1">Systems I’ve built at work</h1>
+    <p class="lede">Two finished projects I can talk about, and what I’m doing now.</p>
+  </div></div>
+  <div>
+    <section class="paper band"><div class="wrap two">
+      <div>
+        <h2>Core banking platform</h2>
+        <p class="sub">LOLC Technologies, 2022 to 2024</p>
+        <p class="copy">One platform that runs banking, leasing, lending and loan management. I designed and built microservices and their APIs, and owned major components from estimate to release.</p>
+        <p class="copy">Early testing showed slow transactions. I traced the bottlenecks and fixed them, then put API test collections and code reviews in place so fewer bugs got through.</p>
+        <div style="margin-top:36px;max-width:600px"><Bars results={lolc} /></div>
+      </div>
+      <div>
+        <p style="margin-bottom:16px"><strong>What it’s made of</strong></p>
+        <div class="layers">
+          <div class="row4"><span>Banking</span><span>Leasing</span><span>Lending</span><span>Loans</span></div>
+          {layers.map(([a, b, c]) => <div class:list={['lay', c]}><strong>{a}</strong><span>{b}</span></div>)}
+        </div>
+        <p class="note">Simplified. It shows the tools, not the bank’s real design.</p>
+      </div>
+    </div></section>
+    <section class="day band"><div class="wrap">
+      <h2>Employee claims, connected to SAP</h2>
+      <p class="sub">EIMSKY Business Solutions, 2020 to 2022</p>
+      <p class="copy" style="max-width:680px">A workflow system for Sri Lanka’s leading beer company. I led the team and the backend, from design to deployment, then trained the people who use it.</p>
+      <ol class="steps">
+        <li><b>1</b><strong>An employee sends a claim</strong><span>Medical, fuel or another reimbursement.</span></li>
+        <li><b>2</b><strong>The workflow tracks it</strong><span>Each step is visible, with less manual work.</span></li>
+        <li><b>3</b><strong>SAP is updated in real time</strong><span>No one types the same data twice.</span></li>
+      </ol>
+      <Bars results={eimsky} wide />
+      <p class="note" style="margin-top:32px">Java, Spring Boot, SQL Server, React, SAP, Docker, Linux, Azure</p>
+    </div></section>
+    <section class="paper band"><div class="wrap two">
+      <h2>Now, at OXO Tech</h2>
+      <div>
+        <p class="copy" style="margin-top:0">I work across the stack on a recruitment portal. I lead technical development of its My Portal module in React, build scheduling and matching features, and write the Java services behind them.</p>
+        <p class="copy">In 2025 I worked with Pearson Lanka on its higher education subscription system, in Java and Spring.</p>
+        <p class="copy">This is live client work, so I keep the details for a conversation.</p>
+      </div>
+    </div></section>
+  </div>
+  <Foot slot="foot" text="Read my CV" href="cv.html" />
+</Base>

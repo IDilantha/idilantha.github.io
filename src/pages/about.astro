@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+import { cv, path } from '../data/site';
+---
+<Base title="About, Isuru Dilantha" path="about.html"
+  description="From a Java diploma to core banking, by way of a system that tracked elephants. How Isuru Dilantha became a full-stack engineer.">
+  <div class="day page-head"><div class="wrap">
+    <Top current="About" />
+    <div class="intro-row">
+      <div>
+        <h1 id="content" tabindex="-1" style="margin-top:0">From a Java diploma to core banking, by way of elephants</h1>
+        <p class="lede">I’m Isuru, a software engineer from Horana, Sri Lanka. I like finding out why a system is slow, fixing it, and showing someone newer how it was done.</p>
+      </div>
+      <img class="portrait" src="img/isuru.webp" alt="Isuru Dilantha" width="696" height="896" />
+    </div>
+  </div></div>
+  <div>
+    <section class="paper band"><div class="wrap">
+      <h2>How I got here</h2>
+      <ol class="path">
+        {path.map((p) => <li class:list={{ big: p.big }}><span class="year">{p.year}</span><div><h3>{p.title}</h3><p>{p.text}</p></div></li>)}
+      </ol>
+    </div></section>
+    <section class="day band"><div class="wrap">
+      <dl class="facts">
+        <div><dt>Certificates</dt>{cv.certificates.map(([t, y]) => <dd>{t}, {y}</dd>)}</div>
+        <div><dt>Languages</dt><dd>Sinhala is my first language. I work in English.</dd></div>
+        <div><dt>After hours</dt><dd>I’m usually building something. <a href="apps.html">See all nine apps</a></dd></div>
+      </dl>
+    </div></section>
+  </div>
+  <Foot slot="foot" text="Get in touch" href="contact.html" />
+</Base>

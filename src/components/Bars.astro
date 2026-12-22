@@ -1,0 +1,13 @@
+---
+import type { Result } from '../data/site';
+interface Props { results: Result[]; wide?: boolean }
+const { results, wide } = Astro.props;
+---
+<div class:list={['bars', { wide }]}>
+  {results.map((r) => (
+    <div>
+      <p><span>{r.label}</span><strong>{r.value}</strong></p>
+      <i style={`width:${r.before}%`}></i><i style={`width:${r.after}%`}></i>
+    </div>
+  ))}
+</div>

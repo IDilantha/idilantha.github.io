@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+import Shot from '../components/Shot.astro';
+import Settle from '../components/Settle.astro';
+import { apps, myPart, type App } from '../data/site';
+export function getStaticPaths() {
+  const list = apps.filter((a) => a.page);
+  return list.map((a, i) => ({ params: { app: a.slug }, props: { a, next: list[(i + 1) % list.length] } }));
+}
+const { a, next } = Astro.props as { a: App; next: App };
+const tall = (s: string) => (s.startsWith('fuelme') ? 1268 : s.startsWith('lockme') ? 1202 : 1266);
+const heroShots = a.wide ? [] : a.screens!.slice(0, 2);
+const captioned = a.screens!.filter((s) => s.title);
+const many = captioned.length > 1;
+---
+<Base title={`${a.name}, an app by Isuru Dilantha`} path={`${a.slug}.html`} description={a.tagline!}>
+  <div class:list={['app-head', { 'on-light': a.dark, night: !a.dark }]} style={`--c:${a.color};--edge:${a.edge};background:${a.color}`}>
+    <div class="wrap">
+      <Top current="Apps" />
+      <div class:list={{ 'app-split': !a.wide }}>
+        <div>
+          <h1 id="content" tabindex="-1">{a.name}</h1>
+          <p class="tag">{a.tagline}</p>
+          <div class="btns">
+            {a.demo && <a class:list={['btn', { sun: !a.dark }]} href={a.demo}>Try it in the browser</a>}
+            <a class="btn line" href="#screens">See the screens</a>
+          </div>
+          {a.demoNote && <p class="demo-note">{a.demoNote}</p>}
+        </div>
+        {!a.wide && <div class="duo">{heroShots.map((s) => <Shot src={s.src} alt={s.alt} eager tall={tall(s.src)} />)}</div>}
+      </div>
+      {a.wide && <div class="shot-wide"><Shot src={a.wide.src} alt={a.wide.alt} wide eager /></div>}
+    </div>
+  </div>
+  <div>
+    {a.settle && (
+      <section class="day band"><div class="wrap">
+        <h2>Six payments become three</h2>
+        <p class="lede">After a trip to Ella, four friends owe each other in every direction. Both lists leave everyone square. The second one is what SplitMe suggests.</p>
+        <Settle />
+      </div></section>
+    )}
+    <section class="night band" id="screens"><div class="wrap">
+      {many ? (
+        <>
+          <div class="two" style="margin-bottom:clamp(56px,7vw,104px)">
+            {a.why && <div><h2>Why I made it</h2><p class="copy">{a.why}</p></div>}
+            <div><h2>My part</h2><p class="copy">{myPart}</p></div>
+          </div>
+          <div class="shots">
+            {captioned.map((s) => <figure><Shot src={s.src} alt={s.alt} tall={tall(s.src)} /><figcaption><strong>{s.title}</strong><span>{s.text}</span></figcaption></figure>)}
+          </div>
+        </>
+      ) : (
+        <div class="side">
+          <figure><Shot src={captioned[0].src} alt={captioned[0].alt} tall={tall(captioned[0].src)} /><figcaption><strong>{captioned[0].title}</strong><span>{captioned[0].text}</span></figcaption></figure>
+          <div class="stack">
+            {a.why && <div><h2>Why I made it</h2><p class="copy">{a.why}</p></div>}
+            <div><h2>My part</h2><p class="copy">{myPart}</p></div>
+            <dl class="points">{a.points!.map((p) => <div><dt>{p.title}</dt><dd>{p.text}</dd></div>)}</dl>
+          </div>
+        </div>
+      )}
+    </div></section>
+    {many && (
+      <section class="day band"><div class="wrap">
+        <h2>{a.slug === 'fuelme' ? 'Decisions that shaped it' : 'Good to know'}</h2>
+        <dl class="points">{a.points!.map((p) => <div><dt>{p.title}</dt><dd>{p.text}</dd></div>)}</dl>
+      </div></section>
+    )}
+  </div>
+  <Foot slot="foot" text={`Next app: ${next.name}`} href={`${next.slug}.html`} />
+</Base>

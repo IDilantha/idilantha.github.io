@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+import { cv, person } from '../data/site';
+const short = (u: string) => u.replace('https://', '').replace('www.', '');
+---
+<Base title="CV, Isuru Dilantha" path="cv.html"
+  description="CV of Isuru Dilantha, senior full-stack engineer: Java, Spring Boot, React, microservices and SAP integration. Read it here or download the PDF.">
+  <div class="wrap">
+    <Top current="CV" />
+    <div class="cv-page">
+      <aside class="cv-side">
+        <h1 id="content" tabindex="-1">CV</h1>
+        <p class="lede">Read it here, or take the PDF with you. Both say the same thing.</p>
+        <div class="btns"><a class="btn sun" href={person.cvFile} download>Download PDF</a></div>
+        <p class="note">Hiring? Email <a href={`mailto:${person.email}`}>{person.email}</a> and I’ll send you my phone number.</p>
+      </aside>
+      <div class="sheet">
+        <h2>{person.name}</h2>
+        <p class="role">{person.cvRole}</p>
+        <p class="reach">{person.place}<br /><a href={`mailto:${person.email}`}>{person.email}</a> | <a href={person.linkedin}>{short(person.linkedin)}</a> | <a href={person.github}>{short(person.github)}</a></p>
+        <p class="sum">{cv.summary}</p>
+        <h3>Skills</h3>
+        <div class="kv">{cv.skills.map(([k, v]) => <p><strong>{k}:</strong> {v}</p>)}</div>
+        <h3>Experience</h3>
+        {cv.jobs.map((j) => (
+          <>
+            <p class="line"><strong>{j.title}</strong><span class="t">{j.when}</span></p>
+            <p>{j.company}</p>
+            <ul>{j.points.map((p) => <li>{p}</li>)}</ul>
+            {j.stack && <p class="tech">Technologies: {j.stack}</p>}
+          </>
+        ))}
+        <h3>Personal projects</h3>
+        <div class="kv">{cv.projects.map(([k, v]) => <p><strong>{k}:</strong> {v}</p>)}</div>
+        <h3>Education</h3>
+        {cv.education.map(([t, s, y]) => (<><p class="line"><strong>{t}</strong><span class="t">{y}</span></p><p>{s}</p></>))}
+        <h3>Certificates, leadership and languages</h3>
+        <div class="kv">
+          {cv.certificates.map(([t, y]) => <p>{t}, {y}</p>)}
+          <p>{cv.leadership}</p>
+          <p>Languages: {cv.languages}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <Foot slot="foot" text="Get in touch" href="contact.html" />
+</Base>

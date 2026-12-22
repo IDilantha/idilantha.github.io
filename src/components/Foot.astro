@@ -1,0 +1,23 @@
+---
+import { nav, person } from '../data/site';
+interface Props { text: string; href: string }
+const { text, href } = Astro.props;
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="cta">
+      <a href={href}>{text}</a>
+      <a class="mail" href={`mailto:${person.email}`}>{person.email}</a>
+    </div>
+    <div class="bottom">
+      <nav aria-label="All pages">
+        <a href="index.html">Home</a>
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <nav aria-label="Elsewhere">
+        <a href={person.linkedin}>LinkedIn</a>
+        <a href={person.github}>GitHub</a>
+      </nav>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,6 @@
+---
+interface Props { src: string; alt: string; wide?: boolean; eager?: boolean; tall?: number }
+const { src, alt, wide = false, eager = false, tall = 1266 } = Astro.props;
+const [w, h] = wide ? [1600, 1000] : [585, tall];
+---
+<img src={`img/${src}.webp`} alt={alt} width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" />

@@ -1,0 +1,17 @@
+---
+import { nav, person } from '../data/site';
+---
+<dialog class="menu night" id="menu" aria-label="Menu">
+  <div class="top">
+    <a class="name" href="index.html">{person.name}</a>
+    <button class="menu-btn" type="button" data-menu-close>Close</button>
+  </div>
+  <nav aria-label="Menu">
+    {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+  </nav>
+  <a class="btn sun" href={person.cvFile} download>Download CV</a>
+  <div class="social">
+    <a href={person.linkedin}>LinkedIn</a>
+    <a href={person.github}>GitHub</a>
+  </div>
+</dialog>

@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+import Bars from '../components/Bars.astro';
+import Shot from '../components/Shot.astro';
+import { app, cv, jobs, person, skills } from '../data/site';
+const fuelme = app('fuelme');
+const shelf = ['splitme', 'tripme', 'toolme', 'money-manager', 'cinetrack'].map(app);
+const lines: Record<string, string> = {
+  splitme: 'Shared bills, settled in the fewest payments.',
+  tripme: 'Itinerary, map, costs and visa steps for one trip.',
+  toolme: 'Scan, sign, merge and convert documents.',
+  'money-manager': 'Accounts, budgets, cards and instalments.',
+  cinetrack: 'The next episode of every show you watch.',
+};
+---
+<Base title="Isuru Dilantha, full-stack engineer in Sri Lanka" path="index.html"
+  description="Senior full-stack engineer in Sri Lanka. Java, Spring Boot and React for banking, education and enterprise clients, and nine apps built after hours.">
+  <div class="split hero">
+    <Top />
+    <div class="half day">
+      <h1 id="content" tabindex="-1">Full-stack<br />engineer<br />by day.</h1>
+      <p class="intro">I’m Isuru, a senior software engineer at OXO Tech in Sri Lanka. For six years I’ve built Java and Spring Boot services, and the React screens in front of them, for banking, education and enterprise clients.</p>
+      <div class="btns">
+        <a class="btn" href={person.cvFile} download>Download CV</a>
+        <a class="btn line" href="contact.html">Contact me</a>
+      </div>
+    </div>
+    <div class="half night">
+      <p class="big">App builder<br />after<br />hours.</p>
+      <div class="fan">
+        <Shot src="fuelme-home" alt="FuelMe showing 18.6 km per litre" eager tall={1268} />
+        <Shot src="toolme-home" alt="ToolMe with its document tools" eager />
+        <Shot src="splitme-friends" alt="SplitMe showing who owes what" eager />
+      </div>
+    </div>
+  </div>
+
+  <section class="paper band" id="work">
+    <div class="wrap">
+      <h2>By day: banking, SAP and portal systems</h2>
+      <p class="lede">Three companies since 2020. In each pair of bars, grey is before and yellow is after.</p>
+      <div class="jobs">
+        {jobs.map((j) => (
+          <article class="job">
+            <p class="when">{j.when}</p>
+            <div>
+              <h3>{j.company}</h3>
+              <p><strong>{j.role}</strong></p>
+              <p class="text">{j.text}</p>
+            </div>
+            {j.results ? <Bars results={j.results} /> : <div><p><strong>What I work with here</strong></p><p class="text" style="margin-top:8px">{j.stack}</p></div>}
+          </article>
+        ))}
+      </div>
+      <h3 style="margin-top:72px">Skills</h3>
+      <dl class="facts" style="margin-top:24px">
+        {skills.map((s) => <div><dt>{s.name}</dt><dd>{s.list}</dd></div>)}
+      </dl>
+      <div class="btns" style="margin-top:48px"><a class="btn line" href="work.html">See how these systems work</a></div>
+    </div>
+  </section>
+
+  <section class="night band" id="apps">
+    <div class="wrap">
+      <h2>After hours: apps for everyday problems</h2>
+      <p class="lede">Fuel, shared bills, trips, paperwork, money. Each of these runs on Android and in the browser.</p>
+      <article class="feature">
+        <div>
+          <h3>{fuelme.name}</h3>
+          <p>Log a fill-up in a few taps and see what your car really does per litre. Covers petrol, diesel, hybrid and electric, with Sri Lankan fuel grades built in.</p>
+          <div class="btns"><a class="btn sun" href="fuelme.html">Read the FuelMe story</a></div>
+        </div>
+        <div class="pair">
+          <Shot src="fuelme-home" alt="FuelMe home screen" tall={1268} />
+          <Shot src="fuelme-stats" alt="FuelMe spending by month" tall={1268} />
+        </div>
+      </article>
+      <ul class="shelf" tabindex="0" aria-label="More apps">
+        {shelf.map((a) => (
+          <li><a href={`${a.slug}.html`}>
+            <Shot src={a.slug === 'splitme' ? 'splitme-friends' : a.screens![0].src} alt="" />
+            <h3>{a.name}</h3>
+            <p>{lines[a.slug]}</p>
+          </a></li>
+        ))}
+      </ul>
+      <div class="also">
+        <p><strong>Also built:</strong> ShopMe for shop stock and sales, LockMe, an app lock for Android, and Dealzz, which finds the best card offers in your text messages.</p>
+        <a href="apps.html">See all nine apps</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="day band" id="about">
+    <div class="wrap about">
+      <img class="portrait" src="img/isuru.webp" alt="Isuru Dilantha" width="696" height="896" loading="lazy" />
+      <div>
+        <h2>About me</h2>
+        <p class="copy" style="max-width:640px;font-size:19px">At university I co-founded the IEEE Student Branch of Rajarata University and was its first treasurer. Since then I’ve worked on systems people depend on: bank transactions, employee claims, student subscriptions. I enjoy finding what makes a system slow and fixing it, and helping newer engineers do the same.</p>
+        <dl class="facts">
+          <div><dt>Education</dt>{cv.education.map(([t, s, y]) => <dd>{t}, {s}, {y.slice(-4)}</dd>)}</div>
+          <div><dt>Certificates</dt>{cv.certificates.map(([t, y]) => <dd>{t}, {y}</dd>)}</div>
+          <div><dt>Languages</dt><dd>English and Sinhala</dd></div>
+          <div><dt>Based in</dt><dd>{person.place}</dd></div>
+        </dl>
+        <div class="btns"><a class="btn line" href="about.html">How I got here</a></div>
+      </div>
+    </div>
+  </section>
+  <Foot slot="foot" text="Let’s talk" href="contact.html" />
+</Base>

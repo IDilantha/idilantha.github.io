@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+import Shot from '../components/Shot.astro';
+import { apps, groups } from '../data/site';
+const strip = [
+  ['money-home', 'Money Manager overview, sample data'], ['fuelme-home', 'FuelMe home screen'],
+  ['splitme-group', 'SplitMe trip group, sample data'], ['toolme-tools', 'ToolMe list of tools'],
+  ['tripme-plan', 'TripMe day plan, sample trip'], ['cinetrack-next', 'CineTrack next episodes, sample titles'],
+];
+---
+<Base title="Apps, Isuru Dilantha" path="apps.html"
+  description="Nine apps for everyday problems, built after hours: fuel, shared bills, money, documents, trips, a small shop and more. Six have a demo you can try in the browser.">
+  <div class="night"><div class="wrap">
+    <Top current="Apps" />
+    <div class="page-head" style="padding-bottom:0">
+      <h1 id="content" tabindex="-1" style="color:var(--sun)">Nine apps for everyday problems</h1>
+      <p class="lede">I start with something that annoys me, then build the app I’d want to use. Six of them have a demo you can try right here.</p>
+    </div>
+    <div class="strip">{strip.map(([s, a]) => <Shot src={s} alt={a} eager />)}</div>
+  </div></div>
+  <div class="night-2 band night"><div class="wrap">
+    {groups.map((g) => (
+      <section class="group">
+        <h2>{g}</h2>
+        <ul>
+          {apps.filter((a) => a.group === g).map((a) => (
+            <li>
+              <h3>{a.page ? <a href={`${a.slug}.html`}>{a.name}</a> : a.name}</h3>
+              <p>{a.line}</p>
+              <p class="runs">{a.runs}</p>
+              {a.demo && <a class="try" href={a.demo} aria-label={`Try it: ${a.name}`}>Try it</a>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div></div>
+  <Foot slot="foot" text="Read the FuelMe story" href="fuelme.html" />
+</Base>

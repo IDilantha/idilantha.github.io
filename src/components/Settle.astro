@@ -1,0 +1,26 @@
+---
+// Both lists leave every person with the same final balance.
+const who: Record<string, [string, string]> = {
+  D: ['Dinuka', '#9A6700'], N: ['Nimali', '#0B7F6B'], K: ['Kasun', '#C93A15'], Y: ['you', '#2B44E6'],
+};
+const before: [string, string, number][] = [['D', 'Y', 7800], ['N', 'Y', 6400], ['K', 'Y', 6600], ['N', 'D', 1200], ['D', 'K', 2700], ['K', 'N', 200]];
+const after: [string, string, number][] = [['D', 'Y', 9300], ['N', 'Y', 7400], ['K', 'Y', 4100]];
+const cap = (s: string) => s[0].toUpperCase();
+---
+<div class="settle">
+  {[['Paying each other back', before, ''], ['With SplitMe', after, 'after']].map(([title, list, cls]) => (
+    <div class={cls as string}>
+      <h3>{title}</h3>
+      <ul>
+        {(list as typeof before).map(([a, b, v]) => (
+          <li>
+            <b aria-hidden="true" style={`background:${who[a][1]}`}>{cap(who[a][0])}</b>
+            <b aria-hidden="true" style={`background:${who[b][1]}`}>{cap(who[b][0])}</b>
+            <span>{who[a][0]} pays {who[b][0]}</span>
+            <strong>Rs {v.toLocaleString('en')}</strong>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>
